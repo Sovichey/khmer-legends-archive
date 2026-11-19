@@ -524,7 +524,7 @@ mark {
 .archive-stats > div {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   padding-right: 20px;
   border-right: 1px solid var(--border);
 }
@@ -537,9 +537,9 @@ mark {
 .stat-count strong {
   color: var(--accent);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 38px;
+  font-size: 24px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.15;
 }
 
 .stat-count span,
@@ -729,10 +729,20 @@ mark {
   }
 }
 
-@media (min-width: 900px) {
+/* The detail page keeps the image on the left and ALL entry content
+   (title, description, Ingredients / How it is made / What it means to me,
+   Contributor / From) on the right, inside the frame. The two-column layout
+   starts at 761px — just above the 760px single-column breakpoint. */
+@media (min-width: 761px) {
   .archive-page .detail-article {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    align-items: center;
+    align-items: start;
+  }
+
+  /* Keep the "ARCHIVE ENTRY" label on the same line as the top of the image
+     by removing the text column's extra top padding in this layout. */
+  .archive-page .detail-story {
+    padding-top: 0 !important;
   }
 }
 
@@ -970,4 +980,76 @@ mark {
   .home-footer {
     padding: 20px 24px;
   }
+}
+
+/* ------------------------------------------------------------
+   Khmer language support
+   Kantumruy Pro (loaded in app/layout.js via next/font/google) is the ONLY
+   font used for Khmer script. No Khmer OS / Noto Sans Khmer fallbacks. The
+   generic Latin fallbacks below only ever cover non-Khmer characters (brand
+   slug, emails, numbers, JPG/PNG) — they never render Khmer glyphs.
+   English text keeps the existing system font.
+   ------------------------------------------------------------ */
+
+[lang="km"],
+.km {
+  font-family: var(--font-khmer);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Khmer mode: every Khmer glyph on the page renders in Kantumruy Pro.
+   !important overrides inline font-family on <body> and form fields. */
+html[data-lang="km"] body,
+html[data-lang="km"] input,
+html[data-lang="km"] textarea,
+html[data-lang="km"] select,
+html[data-lang="km"] button {
+  font-family: var(--font-khmer), -apple-system, "Segoe UI", Roboto, sans-serif !important;
+}
+
+html[data-lang="km"] h1,
+html[data-lang="km"] h2,
+html[data-lang="km"] h3,
+html[data-lang="km"] .eyebrow {
+  font-family: var(--font-khmer), -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------
+   Language switcher
+   ------------------------------------------------------------ */
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(23, 51, 38, 0.6);
+}
+
+.lang-option {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.lang-option:hover {
+  color: var(--text);
+}
+
+.lang-option.lang-active {
+  background: var(--accent);
+  color: var(--accent-ink);
 }

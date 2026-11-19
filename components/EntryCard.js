@@ -1,4 +1,8 @@
+"use client";
+
+import { entryDescriptionKm, placeKm, t } from "../lib/i18n";
 import { displayContributor } from "../lib/displayContributor";
+import { useLanguage } from "./LanguageProvider";
 import Icon from "./Icon";
 
 function highlightText(text, query) {
@@ -30,37 +34,44 @@ export default function EntryCard({
   image,
   query = "",
 }) {
-  const displayTitle = title || title_khmer || "Untitled rice cake";
-  const displayPlace = place || "Place not recorded";
+  const { lang, dict } = useLanguage();
+  const displayTitle = title || title_khmer || t(dict, "card.untitled");
+  const displayPlace = place || t(dict, "card.placeNotRecorded");
+  const displayPlaceLabel =
+    lang === "km" && place ? placeKm(place) : displayPlace;
+  const displayDescription =
+    lang === "km" ? (entryDescriptionKm(title_khmer) ?? description) : description;
 
   return (
     <article className="card" style={styles.card}>
       <div style={styles.imageFrame}>
         <img src={image} alt={`${displayTitle} rice cake`} style={styles.image} />
         <div style={styles.imageOverlay}>
-          <span style={styles.imageTag}>Archive entry</span>
+          <span style={styles.imageTag}>{t(dict, "card.archiveEntry")}</span>
           <span style={styles.imageArrow}><Icon name="arrow-up-right" size={18} /></span>
         </div>
       </div>
       <div style={styles.content}>
         <div style={styles.heading}>
-          <p style={styles.category}>RICE CAKE STORY</p>
+          <p style={styles.category}>{t(dict, "card.category")}</p>
           <h3 style={styles.title}>{highlightText(displayTitle, query)}</h3>
         </div>
         {title_khmer && (
-          <p style={styles.titleKhmer}>{highlightText(title_khmer, query)}</p>
+          <p lang="km" className="km" style={styles.titleKhmer}>
+            {highlightText(title_khmer, query)}
+          </p>
         )}
-        <p style={styles.description}>{highlightText(description, query)}</p>
+        <p style={styles.description}>{highlightText(displayDescription, query)}</p>
         <footer style={styles.metaRow}>
           <p style={styles.meta}>
             <span style={styles.metaIcon}><Icon name="user-round" size={15} /></span>
-            <span style={styles.metaLabel}>Contributor</span>
+            <span style={styles.metaLabel}>{t(dict, "card.contributor")}</span>
             {highlightText(displayContributor(contributor), query)}
           </p>
           <p style={styles.meta}>
             <span style={styles.metaIcon}><Icon name="map-pin" size={15} /></span>
-            <span style={styles.metaLabel}>From</span>
-            {highlightText(displayPlace, query)}
+            <span style={styles.metaLabel}>{t(dict, "card.from")}</span>
+            {highlightText(displayPlaceLabel, query)}
           </p>
         </footer>
       </div>

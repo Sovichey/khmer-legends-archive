@@ -1,17 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { t } from "../lib/i18n";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
+import { useLanguage } from "./LanguageProvider";
 import { reviewEntry } from "../lib/reviewEntry";
-
-// Shown only when the database tells us the change was not kept.
-const FAILED_MESSAGE =
-  "ការផ្លាស់ប្តូរមិនត្រូវបានរក្សាទុកទេ / Action failed. Please refresh and try again.";
 
 // One pending entry with its review controls. The buttons call the review_entry
 // database function; on success the parent removes the entry from the queue,
 // on failure this card stays put and shows a message.
 export default function ReviewCard({ entry, onReviewed }) {
+  const { dict } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -21,7 +20,7 @@ export default function ReviewCard({ entry, onReviewed }) {
     day: "numeric",
   });
 
-  const displayTitle = entry.title || entry.title_khmer || "Untitled rice cake";
+  const displayTitle = entry.title || entry.title_khmer || t(dict, "review.untitled");
 
   async function decide(decision) {
     if (busy) return;
@@ -45,20 +44,22 @@ export default function ReviewCard({ entry, onReviewed }) {
         </div>
         <div style={styles.body}>
           <div style={styles.heading}>
-            <p style={styles.kicker}>PENDING — កំពុងរង់ចាំ</p>
+            <p style={styles.kicker}>{t(dict, "review.pending")}</p>
             <h2 style={styles.title}>{displayTitle}</h2>
             {entry.title_khmer && entry.title_khmer !== entry.title && (
-              <p style={styles.titleKhmer}>{entry.title_khmer}</p>
+              <p lang="km" className="km" style={styles.titleKhmer}>
+                {entry.title_khmer}
+              </p>
             )}
           </div>
           <p style={styles.description}>{entry.description}</p>
           <div style={styles.metaRow}>
             <p style={styles.meta}>
-              <span style={styles.metaLabel}>Place — ទីកន្លែង</span>
-              <span>{entry.place || "Not recorded"}</span>
+              <span style={styles.metaLabel}>{t(dict, "review.place")}</span>
+              <span>{entry.place || t(dict, "review.notRecorded")}</span>
             </p>
             <p style={styles.meta}>
-              <span style={styles.metaLabel}>Submitted — កាលបរិច្ឆេទ</span>
+              <span style={styles.metaLabel}>{t(dict, "review.submitted")}</span>
               <span>{submittedDate}</span>
             </p>
           </div>
@@ -72,7 +73,7 @@ export default function ReviewCard({ entry, onReviewed }) {
           disabled={busy}
           onClick={() => decide("published")}
         >
-          ផ្សព្វផ្សាយ / Publish
+          {t(dict, "review.publish")}
         </button>
         <button
           type="button"
@@ -81,9 +82,9 @@ export default function ReviewCard({ entry, onReviewed }) {
           disabled={busy}
           onClick={() => decide("returned")}
         >
-          បដិសេធ / Return
+          {t(dict, "review.return")}
         </button>
-        {failed && <p role="alert" style={styles.failed}>{FAILED_MESSAGE}</p>}
+        {failed && <p role="alert" style={styles.failed}>{t(dict, "review.failed")}</p>}
       </footer>
     </article>
   );

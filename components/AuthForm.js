@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { t } from "../lib/i18n";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
+import { useLanguage } from "./LanguageProvider";
 
 export default function AuthForm({ mode }) {
   const router = useRouter();
@@ -11,6 +13,7 @@ export default function AuthForm({ mode }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const { dict } = useLanguage();
   const isLogin = mode === "login";
 
   async function handleSubmit(event) {
@@ -27,16 +30,16 @@ export default function AuthForm({ mode }) {
 
       if (result.error) {
         console.error("AuthForm: authentication request failed.", result.error);
-        setError(isLogin ? "Invalid email or password" : "Unable to create account");
+        setError(isLogin ? t(dict, "auth.invalid") : t(dict, "auth.unable"));
       } else if (isLogin || result.data.session) {
         router.push("/");
         router.refresh();
       } else {
-        setMessage("Account created. You can now log in.");
+        setMessage(t(dict, "auth.created"));
       }
     } catch (requestError) {
       console.error("AuthForm: unexpected authentication failure.", requestError);
-      setError("Could not reach the account service. Check your connection and try again.");
+      setError(t(dict, "auth.reach"));
     } finally {
       setSubmitting(false);
     }
@@ -44,12 +47,12 @@ export default function AuthForm({ mode }) {
 
   return (
     <form onSubmit={handleSubmit} className="archive-form-panel" style={styles.form}>
-      <label htmlFor="email" style={styles.label}>Email</label>
+      <label htmlFor="email" style={styles.label}>{t(dict, "auth.email")}</label>
       <input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} style={styles.input} />
-      <label htmlFor="password" style={styles.label}>Password</label>
+      <label htmlFor="password" style={styles.label}>{t(dict, "auth.password")}</label>
       <input id="password" type="password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} style={styles.input} />
       <button type="submit" className="btn" disabled={submitting} style={styles.button}>
-        {submitting ? "Please wait…" : isLogin ? "Log in" : "Sign up"}
+        {submitting ? t(dict, "auth.wait") : isLogin ? t(dict, "auth.logIn") : t(dict, "auth.signUp")}
       </button>
       {error && <p role="alert" style={styles.error}>{error}</p>}
       {message && <p role="status" style={styles.message}>{message}</p>}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import AuthHeader from "../../components/AuthHeader";
 import EntryForm from "../../components/EntryForm";
+import T from "../../components/T";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 export default async function ContributePage() {
@@ -19,22 +20,19 @@ export default async function ContributePage() {
   return (
     <main className="page-shell archive-page" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-      <h1 style={styles.title}>Contribute an entry</h1>
-      <p style={styles.description}>
-        Add a rice cake and its story to the archive. The entry is attached to
-        your account; your name goes in the contributor field.
-      </p>
+      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <h1 style={styles.title}><T k="contribute.title" /></h1>
+      <p style={styles.description}><T k="contribute.description" /></p>
 
       {user ? (
         <EntryForm mode="create" />
       ) : (
         <div className="archive-notice" style={styles.card}>
           <p style={styles.loginText}>
-            Only logged-in contributors can add entries to the archive.
+            <T k="contribute.loginFirst" />
           </p>
           <Link href="/login" className="btn" style={styles.loginButton}>
-            Log in to contribute
+            <T k="contribute.logInButton" />
           </Link>
         </div>
       )}

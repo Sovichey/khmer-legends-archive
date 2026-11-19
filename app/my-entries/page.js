@@ -2,22 +2,16 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import AuthHeader from "../../components/AuthHeader";
 import EntryCard from "../../components/EntryCard";
+import StatusLabel from "../../components/StatusLabel";
+import T from "../../components/T";
 import { OWNER_COLUMN } from "../../lib/schema";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 // The entries table stores machine statuses ("pending", "published", "returned");
 // this page shows them as plain words so contributors can read their own review
-// state back to us. RLS already limits rows to what the logged-in user may see,
-// and the query limits them to the session user's own entries.
-const STATUS_LABELS = {
-  pending: "Pending",
-  published: "Published",
-  returned: "Returned",
-};
-
-function statusLabel(status) {
-  return STATUS_LABELS[status] ?? "Unknown";
-}
+// state back to us. StatusLabel renders the current language. RLS already limits
+// rows to what the logged-in user may see, and the query limits them to the
+// session user's own entries.
 
 export default async function MyEntriesPage() {
   const supabase = await createSupabaseServerClient();
@@ -35,14 +29,12 @@ export default async function MyEntriesPage() {
     return (
       <main className="page-shell archive-page" style={styles.wrap}>
         <AuthHeader />
-        <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-        <h1 style={styles.title}>My entries</h1>
+        <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+        <h1 style={styles.title}><T k="myEntries.title" /></h1>
         <div className="archive-notice" style={styles.card}>
-          <p style={styles.cardText}>
-            Log in to see the entries you have contributed.
-          </p>
+          <p style={styles.cardText}><T k="myEntries.logIn" /></p>
           <Link href="/login" className="btn" style={styles.loginButton}>
-            Log in
+            <T k="nav.logIn" />
           </Link>
         </div>
       </main>
@@ -63,32 +55,32 @@ export default async function MyEntriesPage() {
   return (
     <main className="page-shell archive-page" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-      <h1 style={styles.title}>My entries</h1>
-      <p style={styles.description}>
-        The entries you contributed, with their review status.
-      </p>
+      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <h1 style={styles.title}><T k="myEntries.title" /></h1>
+      <p style={styles.description}><T k="myEntries.description" /></p>
 
       {error ? (
-        <p style={styles.emptyState}>Your entries could not be loaded right now.</p>
+        <p style={styles.emptyState}><T k="myEntries.loadError" /></p>
       ) : entries.length === 0 ? (
         <p style={styles.emptyState}>
-          You haven&apos;t contributed any entries yet.{" "}
+          <T k="myEntries.emptyA" />{" "}
           <Link href="/contribute" className="text-link" style={styles.link}>
-            Add your first entry
+            <T k="myEntries.addFirst" />
           </Link>
           .
         </p>
       ) : (
-        <section className="my-entry-list" style={styles.entries} aria-label="Your entries">
+        <section className="entry-grid my-entry-list" style={styles.entries} aria-label="Your entries">
           {entries.map((entry) => (
             <div key={entry.id} style={styles.entryItem}>
               <Link href={`/entries/${entry.id}`} style={styles.entryLink}>
                 <EntryCard {...entry} />
               </Link>
               <p className="entry-status" style={styles.statusRow}>
-                <span style={styles.statusLabel}>Status — ស្ថានភាព</span>{" "}
-                <span style={styles.statusValue}>{statusLabel(entry.status)}</span>
+                <span style={styles.statusLabel}><T k="myEntries.statusLabel" /></span>{" "}
+                <span style={styles.statusValue}>
+                  <StatusLabel status={entry.status} />
+                </span>
               </p>
             </div>
           ))}
@@ -123,13 +115,8 @@ const styles = {
   },
   emptyState: { margin: "28px 0 0", color: "var(--muted)", lineHeight: 1.6 },
   link: { color: "var(--accent)" },
-  entries: { display: "grid", gap: 18, marginTop: 28 },
-  entryItem: {
-    display: "grid",
-    gap: 8,
-    paddingBottom: 8,
-    borderBottom: "1px solid var(--border)",
-  },
+  entries: { display: "grid", gap: 22, marginTop: 28 },
+  entryItem: { display: "grid", gap: 8 },
   entryLink: { textDecoration: "none", color: "inherit", display: "block" },
   statusRow: { margin: 0, color: "var(--text)", fontSize: 14 },
   statusLabel: { color: "var(--muted)", fontSize: 11, fontWeight: 900, textTransform: "uppercase" },

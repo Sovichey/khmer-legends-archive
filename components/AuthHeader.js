@@ -3,12 +3,16 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import collection from "../collection.config.js";
+import { t } from "../lib/i18n";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
+import { useLanguage } from "./LanguageProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 import Icon from "./Icon";
 
 export default function AuthHeader() {
   const [user, setUser] = useState(null);
   const [isReviewer, setIsReviewer] = useState(false);
+  const { dict } = useLanguage();
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -35,7 +39,7 @@ export default function AuthHeader() {
         <span style={styles.brandMark} aria-hidden="true"><Icon name="archive" size={20} /></span>
         <span style={styles.brandText}>
           <strong style={styles.brandTitle}>{collection.name}</strong>
-          <small style={styles.brandSubtitle}>Khmer living archive</small>
+          <small style={styles.brandSubtitle}>{t(dict, "brand.subtitle")}</small>
         </span>
       </Link>
       <nav aria-label="Account" className="account-nav" style={styles.nav}>
@@ -47,30 +51,32 @@ export default function AuthHeader() {
               </span>
               <span style={styles.email}>{user.email}</span>
             </span>
+            <LanguageSwitcher />
             <span className="account-divider" style={styles.divider} aria-hidden="true" />
             <Link href="/my-entries" className="text-link header-link" style={styles.link}>
-              My entries
+              {t(dict, "nav.myEntries")}
             </Link>
             {isReviewer && (
               <Link href="/review" className="text-link header-link" style={styles.link}>
-                Review queue
+                {t(dict, "nav.reviewQueue")}
               </Link>
             )}
             <Link href="/contribute" className="btn header-action" style={styles.button}>
-              <Icon name="plus" size={16} /> Add entry
+              <Icon name="plus" size={16} /> {t(dict, "nav.addEntry")}
             </Link>
             <button type="button" onClick={logOut} className="btn header-action-secondary" style={styles.ghostButton}>
-              Log out
+              {t(dict, "nav.logOut")}
             </button>
           </>
         ) : (
           <>
             <Link href="/login" className="text-link header-link header-login" style={styles.link}>
-              Log in
+              {t(dict, "nav.logIn")}
             </Link>
             <Link href="/signup" className="btn header-action" style={styles.button}>
-              Sign up
+              {t(dict, "nav.signUp")}
             </Link>
+            <LanguageSwitcher />
           </>
         )}
       </nav>
@@ -93,6 +99,7 @@ const styles = {
     alignItems: "center",
     gap: 12,
     minWidth: 0,
+    marginRight: "auto",
     color: "var(--text)",
     textDecoration: "none",
   },

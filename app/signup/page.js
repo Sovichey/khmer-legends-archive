@@ -1,16 +1,20 @@
 import Link from "next/link";
 import AuthForm from "../../components/AuthForm";
-import AuthHeader from "../../components/AuthHeader";
+import T from "../../components/T";
 
 export default function SignupPage() {
   return (
     <main className="page-shell archive-page archive-page-narrow" style={styles.wrap}>
-      <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-      <h1 style={styles.title}>Sign up</h1>
-      <p style={styles.description}>Create an account to join the archive.</p>
+      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <h1 style={styles.title}><T k="signup.title" /></h1>
+      <p style={styles.description}><T k="signup.description" /></p>
       <AuthForm mode="signup" />
-      <p style={styles.prompt}>Already have an account? <Link href="/login" className="text-link" style={styles.link}>Log in</Link></p>
+      <p style={styles.prompt}>
+        <T k="signup.promptA" />{" "}
+        <Link href="/login" className="text-link" style={styles.link}>
+          <T k="signup.promptLink" />
+        </Link>
+      </p>
     </main>
   );
 }

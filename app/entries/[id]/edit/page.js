@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AuthHeader from "../../../../components/AuthHeader";
 import EntryForm from "../../../../components/EntryForm";
+import T from "../../../../components/T";
 import { OWNER_COLUMN } from "../../../../lib/schema";
 import { createSupabaseServerClient } from "../../../../lib/supabase/server";
 
@@ -29,13 +30,13 @@ export default async function EditEntryPage({ params }) {
     return (
       <main className="page-shell archive-page" style={styles.wrap}>
         <AuthHeader />
-        <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-        <h1 style={styles.title}>Entry not found</h1>
-        <p style={styles.description}>
-          This entry does not exist, or it could not be loaded right now.
-        </p>
+        <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+        <h1 style={styles.title}><T k="entry.notFoundTitle" /></h1>
+        <p style={styles.description}><T k="entry.notFoundDesc" /></p>
         <p style={styles.backLink}>
-          <Link href="/" className="text-link" style={styles.link}>Back to the archive</Link>
+          <Link href="/" className="text-link" style={styles.link}>
+            <T k="entry.backToArchive" />
+          </Link>
         </p>
       </main>
     );
@@ -46,15 +47,15 @@ export default async function EditEntryPage({ params }) {
   return (
     <main className="page-shell archive-page" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-      <h1 style={styles.title}>Edit entry</h1>
+      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <h1 style={styles.title}><T k="edit.title" /></h1>
       {isOwner ? (
         <EntryForm mode="edit" entryId={entry.id} initialValues={entry} />
       ) : (
         <div className="archive-notice" style={styles.card}>
-          <p style={styles.cardText}>Only the entry's owner can edit it.</p>
+          <p style={styles.cardText}><T k="edit.onlyOwner" /></p>
           <Link href={`/entries/${entry.id}`} className="text-link" style={styles.link}>
-            Back to the entry
+            <T k="edit.backToEntry" />
           </Link>
         </div>
       )}

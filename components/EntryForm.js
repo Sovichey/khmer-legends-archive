@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import FormField from "./FormField";
+import { PROVINCES_KM, t } from "../lib/i18n";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
+import { useLanguage } from "./LanguageProvider";
 import { validateEntry, ALLOWED_IMAGE_TYPES } from "../lib/validateEntry";
 import { saveContributedEntry } from "../lib/saveContributedEntry";
 import { saveEditedEntry } from "../lib/saveEditedEntry";
@@ -15,6 +17,7 @@ import { CAMBODIA_PROVINCES } from "../lib/provinces";
 // photo unless a new file is picked.
 export default function EntryForm({ mode = "create", entryId = null, initialValues = null }) {
   const router = useRouter();
+  const { lang, dict } = useLanguage();
   const isEdit = mode === "edit";
   const existingImage = initialValues?.image ?? "";
 
@@ -22,6 +25,9 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
     title: initialValues?.title ?? "",
     title_khmer: initialValues?.title_khmer ?? "",
     description: initialValues?.description ?? "",
+    ingredients: initialValues?.ingredients ?? "",
+    how_it_is_made: initialValues?.how_it_is_made ?? "",
+    meaning: initialValues?.meaning ?? "",
     contributor: initialValues?.contributor ?? "",
     place: initialValues?.place ?? "",
     image: null,
@@ -60,9 +66,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         router.refresh();
       } else {
         // New contributions go into review instead of showing the entry page.
-        setSuccessMessage(
-          "Your entry has been submitted and is currently waiting for review.",
-        );
+        setSuccessMessage(t(dict, "form.submitted"));
       }
     } catch (error) {
       console.error("EntryForm: unexpected failure while saving.", error);
@@ -79,7 +83,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
           {successMessage}
         </p>
         <Link href="/" className="text-link" style={styles.homeLink}>
-          Back to the archive
+          {t(dict, "form.backToArchive")}
         </Link>
       </div>
     );
@@ -87,20 +91,20 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
 
   return (
     <form onSubmit={handleSubmit} noValidate className="archive-form-panel" style={styles.form}>
-      <FormField label="Title (English) — ចំណងជើងអង់គ្លេស" htmlFor="title" error={errors.title}>
+      <FormField label={t(dict, "form.titleEn")} htmlFor="title" error={errors.title}>
         <input
           id="title"
           type="text"
           value={values.title}
           onChange={(event) => update("title", event.target.value)}
           maxLength={120}
-          placeholder="Optional: name of the rice cake"
+          placeholder={t(dict, "form.titleEnPlaceholder")}
           style={styles.input}
           aria-invalid={Boolean(errors.title)}
         />
       </FormField>
 
-      <FormField label="Title (Khmer) — ចំណងជើងខ្មែរ" htmlFor="title_khmer" error={errors.title_khmer}>
+      <FormField label={t(dict, "form.titleKhmer")} htmlFor="title_khmer" error={errors.title_khmer}>
         <input
           id="title_khmer"
           type="text"
@@ -114,7 +118,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label="Description — ការពិពណ៌នា" htmlFor="description" error={errors.description}>
+      <FormField label={t(dict, "form.description")} htmlFor="description" error={errors.description}>
         <textarea
           id="description"
           required
@@ -122,13 +126,52 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
           onChange={(event) => update("description", event.target.value)}
           maxLength={1000}
           rows={6}
-          placeholder="Ingredients, how it is made, and what it means to you — 10 to 1000 characters."
+          placeholder={t(dict, "form.descriptionPlaceholder")}
           style={styles.textarea}
           aria-invalid={Boolean(errors.description)}
         />
       </FormField>
 
-      <FormField label="Contributor name — ឈ្មោះអ្នករួមចំណែក" htmlFor="contributor" error={errors.contributor}>
+      <FormField label={t(dict, "entry.ingredients")} htmlFor="ingredients" error={errors.ingredients}>
+        <textarea
+          id="ingredients"
+          value={values.ingredients}
+          onChange={(event) => update("ingredients", event.target.value)}
+          maxLength={1000}
+          rows={4}
+          placeholder={t(dict, "form.ingredientsPlaceholder")}
+          style={styles.textarea}
+          aria-invalid={Boolean(errors.ingredients)}
+        />
+      </FormField>
+
+      <FormField label={t(dict, "entry.howItIsMade")} htmlFor="how_it_is_made" error={errors.how_it_is_made}>
+        <textarea
+          id="how_it_is_made"
+          value={values.how_it_is_made}
+          onChange={(event) => update("how_it_is_made", event.target.value)}
+          maxLength={3000}
+          rows={6}
+          placeholder={t(dict, "form.howItIsMadePlaceholder")}
+          style={styles.textarea}
+          aria-invalid={Boolean(errors.how_it_is_made)}
+        />
+      </FormField>
+
+      <FormField label={t(dict, "entry.meaning")} htmlFor="meaning" error={errors.meaning}>
+        <textarea
+          id="meaning"
+          value={values.meaning}
+          onChange={(event) => update("meaning", event.target.value)}
+          maxLength={1500}
+          rows={4}
+          placeholder={t(dict, "form.meaningPlaceholder")}
+          style={styles.textarea}
+          aria-invalid={Boolean(errors.meaning)}
+        />
+      </FormField>
+
+      <FormField label={t(dict, "form.contributor")} htmlFor="contributor" error={errors.contributor}>
         <input
           id="contributor"
           type="text"
@@ -136,13 +179,13 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
           value={values.contributor}
           onChange={(event) => update("contributor", event.target.value)}
           maxLength={50}
-          placeholder="How should your name appear?"
+          placeholder={t(dict, "form.contributorPlaceholder")}
           style={styles.input}
           aria-invalid={Boolean(errors.contributor)}
         />
       </FormField>
 
-      <FormField label="Place (optional) — ទីកន្លែង (ជម្រើស)" htmlFor="place" error={errors.place}>
+      <FormField label={t(dict, "form.place")} htmlFor="place" error={errors.place}>
         <select
           id="place"
           value={values.place}
@@ -150,18 +193,22 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
           style={styles.select}
           aria-invalid={Boolean(errors.place)}
         >
-          <option value="">Select a province or city…</option>
+          <option value="">{t(dict, "form.selectPlace")}</option>
           {CAMBODIA_PROVINCES.map((name) => (
             <option key={name} value={name}>
-              {name}
+              {lang === "km" ? (PROVINCES_KM[name] ?? name) : name}
             </option>
           ))}
         </select>
       </FormField>
 
-      <FormField label={isEdit ? "Photo (optional) — រូបថត (ជម្រើស)" : "Photo — រូបថត"} htmlFor="image" error={errors.image}>
+      <FormField
+        label={isEdit ? t(dict, "form.photoOptional") : t(dict, "form.photo")}
+        htmlFor="image"
+        error={errors.image}
+      >
         {isEdit && existingImage && (
-          <img src={existingImage} alt="Current photo" style={styles.preview} />
+          <img src={existingImage} alt={t(dict, "form.currentPhoto")} style={styles.preview} />
         )}
         <input
           id="image"
@@ -173,11 +220,13 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
           aria-invalid={Boolean(errors.image)}
         />
         {isEdit ? (
-          <p style={styles.fileName}>
-            Leave unchanged to keep the current photo, or pick a new JPG, PNG, or WebP (max 5 MB).
-          </p>
+          <p style={styles.fileName}>{t(dict, "form.photoHintEdit")}</p>
         ) : (
-          values.image && <p style={styles.fileName}>{values.image.name} — ready to upload</p>
+          values.image && (
+            <p style={styles.fileName}>
+              {values.image.name} — {t(dict, "form.photoReady")}
+            </p>
+          )
         )}
       </FormField>
 
@@ -193,7 +242,11 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         disabled={submitting}
         style={submitting ? styles.buttonDisabled : styles.button}
       >
-        {submitting ? "Saving…" : isEdit ? "Save changes" : "Save entry"}
+        {submitting
+          ? t(dict, "form.saving")
+          : isEdit
+            ? t(dict, "form.saveChanges")
+            : t(dict, "form.saveEntry")}
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 import AuthHeader from "../../components/AuthHeader";
 import ReviewQueue from "../../components/ReviewQueue";
+import T from "../../components/T";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 export const metadata = {
@@ -19,8 +20,7 @@ export default async function ReviewPage() {
       <main className="page-shell archive-page" style={styles.wrap}>
         <AuthHeader />
         <p className="archive-notice" style={styles.permission}>
-          អ្នកមិនមានសិទ្ធិចូលមើលទំព័រនេះទេ / You do not have permission
-          to access the review queue.
+          <T k="review.permission" />
         </p>
       </main>
     );
@@ -41,11 +41,9 @@ export default async function ReviewPage() {
   return (
     <main className="page-shell archive-page" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}>KHMER LIVING ARCHIVE</p>
-      <h1 style={styles.title}>Review queue</h1>
-      <p style={styles.description}>
-        Publish or return new contributions before they reach the archive.
-      </p>
+      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <h1 style={styles.title}><T k="review.title" /></h1>
+      <p style={styles.description}><T k="review.description" /></p>
       <ReviewQueue entries={entries ?? []} />
     </main>
   );

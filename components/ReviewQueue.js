@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { t } from "../lib/i18n";
+import { useLanguage } from "./LanguageProvider";
 import ReviewCard from "./ReviewCard";
 
 // Holds the pending queue in client state so a successful review can drop its
 // entry from the list without a page reload. An entry left in place (failed
 // action) stays where it is — only a confirmed success is filtered out.
 export default function ReviewQueue({ entries }) {
+  const { dict } = useLanguage();
   const [queue, setQueue] = useState(entries);
 
   function handleReviewed(entryId) {
@@ -14,11 +17,7 @@ export default function ReviewQueue({ entries }) {
   }
 
   if (queue.length === 0) {
-    return (
-      <p style={styles.empty}>
-        គ្មានការដាក់ស្នើដែលកំពុងរង់ចាំទេ / No pending entries in the queue.
-      </p>
-    );
+    return <p style={styles.empty}>{t(dict, "review.noPending")}</p>;
   }
 
   return (
