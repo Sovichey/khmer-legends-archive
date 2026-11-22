@@ -69,3 +69,85 @@ database property, not a code property, no commit can ever fully fix it. The
 worry costs me a small ritual every time I hand this project over, and I
 accept that; the alternative — pretending the archive never sleeps — is exactly
 the kind of overconfidence that shows up as a blank page during grading.
+---
+
+# Final reflection — the four questions
+
+**Links.** Paste them here before submitting:
+- Live site: …
+- Repository: …
+
+*A final reflection across all three sprints, written against the four
+questions in the final brief. Shorter than the Sprint 2 reflection above; this
+one looks at the whole semester rather than a single sprint.*
+
+## 1. Across the three sprints, what did you decide that the briefs didn't decide for you, and why?
+
+The briefs told me *what* to build — search, accounts, own-your-entries,
+submit-review-publish — but left *where the authority lives* up to me. My
+biggest decisions were about boundaries, not features. I decided ownership
+belongs in the database, not just the app, so I stamped `owner` from the
+session, filtered every update and delete by owner with a returned-row check,
+and wrote RLS policies so the rule holds even against a direct API call — then
+I proved it by "attacking" my own site with the anon key. I decided the
+reviewer's Publish and Return must be a guarded `review_entry` RPC that only
+touches `pending` rows, and that an entry's `status` is always derived by the
+save flow, never trusted from a form input. And I decided the archive's read
+access should match its promise: the public sees *published* entries only, each
+contributor sees their own, and the reviewer sees everything — so nothing
+half-finished ever leaks to a stranger. It was all the same instinct: when a
+rule is important, the database is the last and best place to enforce it.
+
+## 2. Across the semester, where did the AI get it wrong, and how did you catch it?
+
+It got it wrong exactly where it couldn't see my database. The most dangerous
+one was early: the AI built a complete contribution form but the database
+INSERT silently omitted the `owner` column, which would have let anyone insert
+rows outside the ownership locks. I caught it by stopping before accepting the
+diff, checking the live schema, and forcing the insert to stamp `owner` from
+`supabase.auth.getUser()`. Later it trusted a form-provided `status` (a
+contributor could have published themselves), and its review action updated the
+table directly and counted "no error" as success — so a `false` from the review
+RPC would still look like it worked. I caught these the same way every time:
+reading each diff line by line before accepting, tracing what the contributor,
+the public, and the reviewer could each actually do, and testing against the
+live Supabase instead of trusting that a button "looked right." The most recent
+catch was simpler: the image I'd sourced for the bamboo rice cake pointed at an
+unverified Blogger asset and described the wrong dish, so I renamed the entry
+to *Num Krolan* (ក្រឡាន), rewrote it to match the real cake, and re-credited
+the photo. The pattern was that the AI was confident and plausible, and the
+only thing that ever caught it was checking against the real database and the
+real culture.
+
+## 3. Who is this archive for, in Cambodia, and what did you adapt for them?
+
+It's for the people who actually make, sell, and eat these cakes — market
+vendors, home cooks, families, and anyone who grew up with Khmer food and wants
+it remembered rather than slipping away. Everything I adapted was for them.
+Khmer comes first: the Khmer name is the required field while the English title
+is optional, every label and error is bilingual, and search matches Khmer so
+typing «នំអន្សម» finds the cake. The layout is built for the phones most
+Cambodians actually use. I refused to invent contributor names and show
+"Contributor not recorded" instead, because a trust that is fabricated is worse
+than a gap that is honest. The review gate exists for them too: only credited,
+real stories go public, so a community archive doesn't become a place where
+anyone can post anything unverified. I even flipped the bamboo rice cake to the
+everyday name — *krolan* — because that is what people say, not a borrowed
+label.
+
+## 4. If you started again, what would you do differently, and what's next for you?
+
+I would write the migrations first and keep every schema decision in the repo
+from day one — `status`, the reviewers table, `is_reviewer()`, `review_entry()`,
+and the read policy were all created in the dashboard and only live in the
+database, which meant my security and review claims couldn't be reproduced from
+the repository for most of the semester. That one habit would have saved both
+confusion and a grading risk. I'd also be more suspicious of the AI's
+assumptions about anything that writes to the database or credits a source, and
+I'd verify against the live project earlier instead of trusting the UI. As for
+what's next: finish committing the missing review migration and the new image,
+then grow the archive — more cakes from more provinces, with real voices from
+family and the vendors behind some of these seeds, maybe even recorded
+oral-history clips. And I'll keep one habit from this project no matter what I
+build next: if I can't prove a rule holds from the database outward, I don't
+ship it.

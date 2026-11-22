@@ -30,7 +30,6 @@ export default async function EditEntryPage({ params }) {
     return (
       <main className="page-shell archive-page" style={styles.wrap}>
         <AuthHeader />
-        <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
         <h1 style={styles.title}><T k="entry.notFoundTitle" /></h1>
         <p style={styles.description}><T k="entry.notFoundDesc" /></p>
         <p style={styles.backLink}>
@@ -47,7 +46,6 @@ export default async function EditEntryPage({ params }) {
   return (
     <main className="page-shell archive-page" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
       <h1 style={styles.title}><T k="edit.title" /></h1>
       {isOwner ? (
         <EntryForm mode="edit" entryId={entry.id} initialValues={entry} />
@@ -64,9 +62,8 @@ export default async function EditEntryPage({ params }) {
 }
 
 const styles = {
-  wrap: { maxWidth: 760, margin: "0 auto", padding: "36px 24px 72px" },
-  kicker: { margin: 0 },
-  title: { fontSize: "clamp(32px, 8vw, 48px)", margin: "16px 0 12px", lineHeight: 1.1, color: "var(--text)", fontWeight: 600 },
+  wrap: { maxWidth: 760, margin: "0 auto", padding: "36px clamp(32px, 5.5vw, 84px) 72px" },
+  title: { fontSize: "clamp(48px, calc(6svh + 14px), 72px)", margin: "20px 0 12px", lineHeight: 0.98, color: "var(--text)", fontWeight: 500, letterSpacing: -5 },
   description: { fontSize: 17, color: "var(--muted)", lineHeight: 1.7, margin: 0 },
   card: { marginTop: 32, padding: 24, backgroundColor: "var(--surface)", border: "1px solid var(--border)", borderRadius: 10 },
   cardText: { color: "var(--text)", lineHeight: 1.6, margin: "0 0 16px" },

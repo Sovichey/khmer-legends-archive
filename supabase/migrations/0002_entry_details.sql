@@ -46,15 +46,15 @@ update public.entries set
   meaning = 'Paired with Num Ansom at Pchum Ben and Khmer weddings, Num Korm symbolizes maternal and paternal heritage (Mea Ba) and deep gratitude toward our ancestors.'
 where title_khmer = 'នំគម';
 
--- 3. Num Chang — នំចាំង
+-- 3. Num Krolan — នំក្រឡាន
 update public.entries set
-  title = 'Num Chang',
+  title = 'Num Krolan',
   contributor = 'Sovichey RIM',
-  place = 'Kampot',
-  ingredients = 'Glutinous (sticky) rice, water, traditional savory or sweet fillings, broad bamboo leaves, and natural cooking string.',
-  how_it_is_made = 'Glutinous rice is washed and soaked in water until softened, while dried bamboo leaves are soaked and boiled to make them clean and pliable. Overlapping bamboo leaves are folded into a hollow cone shape, filled with layers of soaked sticky rice and seasoned savory or sweet fillings, and folded tightly into a compact triangular pyramid parcel. Each parcel is bound securely with string and boiled submerged in water for hours until the grains become dense, cohesive, and infused with the earthy aroma of bamboo.',
-  meaning = 'Num Chang connects Cambodia''s traditional bamboo-leaf sticky rice dumplings to wider Southeast Asian culinary heritage, preserving patient craftsmanship across coastal and urban communities.'
-where title_khmer = 'នំចាំង';
+  place = 'Battambang',
+  ingredients = 'Glutinous (sticky) rice, coconut cream, sugar, a pinch of salt, small coconut pieces, boiled black beans, bamboo tubes, and a coconut-husk or banana-leaf stopper.',
+  how_it_is_made = 'Washed glutinous rice is mixed with coconut cream, sugar, a pinch of salt, small pieces of coconut meat, and pre-boiled black beans, and folded until everything is well coated. The mixture is packed firmly into cleaned bamboo tubes, and each mouth is plugged with a coconut-husk or banana-leaf stopper. The filled tubes are roasted over a low fire and turned continuously until the rice cooks through and the bamboo releases its fragrance, then the thin charred shell is scraped away to peel and eat.',
+  meaning = 'A traditional Khmer cake with a long history, Num Krolan is made and shared during festivals and is a beloved roadside treat that reflects the patient skill of cooking rice inside bamboo.'
+where title_khmer = 'នំក្រឡាន';
 
 -- 4. Num Ansom Chek — នំអន្សមចេក
 update public.entries set

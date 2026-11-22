@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import FormField from "./FormField";
 import { PROVINCES_KM, t } from "../lib/i18n";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
@@ -36,6 +35,16 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
   const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
+
+  // Builds a field label with its required/optional marker. Required fields
+  // get a simple "*"; optional fields get "(optional)". Fields that accept
+  // either language also carry the (Khmer / English) hint.
+  function fieldLabel(baseKey, { required = false, langHint = false } = {}) {
+    const base = t(dict, baseKey);
+    const mark = required ? "*" : ` ${t(dict, "form.optional")}`;
+    const hint = langHint ? ` ${t(dict, "form.langHint")}` : "";
+    return `${base}${mark}${hint}`;
+  }
 
   function update(field, value) {
     setValues((previous) => ({ ...previous, [field]: value }));
@@ -82,29 +91,27 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         <p role="status" style={styles.successMessage}>
           {successMessage}
         </p>
-        <Link href="/" className="text-link" style={styles.homeLink}>
-          {t(dict, "form.backToArchive")}
-        </Link>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="archive-form-panel" style={styles.form}>
-      <FormField label={t(dict, "form.titleEn")} htmlFor="title" error={errors.title}>
+      <FormField label={fieldLabel("form.titleEn", { required: true })} htmlFor="title" error={errors.title}>
         <input
           id="title"
           type="text"
           value={values.title}
           onChange={(event) => update("title", event.target.value)}
           maxLength={120}
+          required
           placeholder={t(dict, "form.titleEnPlaceholder")}
           style={styles.input}
           aria-invalid={Boolean(errors.title)}
         />
       </FormField>
 
-      <FormField label={t(dict, "form.titleKhmer")} htmlFor="title_khmer" error={errors.title_khmer}>
+      <FormField label={fieldLabel("form.titleKhmer", { required: true })} htmlFor="title_khmer" error={errors.title_khmer}>
         <input
           id="title_khmer"
           type="text"
@@ -118,7 +125,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "form.description")} htmlFor="description" error={errors.description}>
+      <FormField label={fieldLabel("form.description", { required: true, langHint: true })} htmlFor="description" error={errors.description}>
         <textarea
           id="description"
           required
@@ -132,7 +139,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "entry.ingredients")} htmlFor="ingredients" error={errors.ingredients}>
+      <FormField label={fieldLabel("entry.ingredients", { langHint: true })} htmlFor="ingredients" error={errors.ingredients}>
         <textarea
           id="ingredients"
           value={values.ingredients}
@@ -145,7 +152,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "entry.howItIsMade")} htmlFor="how_it_is_made" error={errors.how_it_is_made}>
+      <FormField label={fieldLabel("entry.howItIsMade", { langHint: true })} htmlFor="how_it_is_made" error={errors.how_it_is_made}>
         <textarea
           id="how_it_is_made"
           value={values.how_it_is_made}
@@ -158,7 +165,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "entry.meaning")} htmlFor="meaning" error={errors.meaning}>
+      <FormField label={fieldLabel("entry.meaning", { langHint: true })} htmlFor="meaning" error={errors.meaning}>
         <textarea
           id="meaning"
           value={values.meaning}
@@ -171,7 +178,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "form.contributor")} htmlFor="contributor" error={errors.contributor}>
+      <FormField label={fieldLabel("form.contributor", { required: true, langHint: true })} htmlFor="contributor" error={errors.contributor}>
         <input
           id="contributor"
           type="text"
@@ -185,11 +192,12 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         />
       </FormField>
 
-      <FormField label={t(dict, "form.place")} htmlFor="place" error={errors.place}>
+      <FormField label={fieldLabel("form.place", { required: true })} htmlFor="place" error={errors.place}>
         <select
           id="place"
           value={values.place}
           onChange={(event) => update("place", event.target.value)}
+          required
           style={styles.select}
           aria-invalid={Boolean(errors.place)}
         >
@@ -203,7 +211,7 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
       </FormField>
 
       <FormField
-        label={isEdit ? t(dict, "form.photoOptional") : t(dict, "form.photo")}
+        label={fieldLabel(isEdit ? "form.photoOptional" : "form.photo", { required: !isEdit })}
         htmlFor="image"
         error={errors.image}
       >
@@ -222,11 +230,14 @@ export default function EntryForm({ mode = "create", entryId = null, initialValu
         {isEdit ? (
           <p style={styles.fileName}>{t(dict, "form.photoHintEdit")}</p>
         ) : (
-          values.image && (
-            <p style={styles.fileName}>
-              {values.image.name} — {t(dict, "form.photoReady")}
-            </p>
-          )
+          <>
+            <p style={styles.fileName}>{t(dict, "form.photoRules")}</p>
+            {values.image && (
+              <p style={styles.fileName}>
+                {values.image.name} — {t(dict, "form.photoReady")}
+              </p>
+            )}
+          </>
         )}
       </FormField>
 
@@ -268,8 +279,7 @@ const styles = {
     border: "1px solid var(--border)",
     borderRadius: 10,
   },
-  successMessage: { color: "var(--text)", lineHeight: 1.6, margin: "0 0 16px" },
-  homeLink: { color: "var(--accent)" },
+  successMessage: { color: "var(--text)", lineHeight: 1.6, margin: 0 },
   button: { padding: "12px 16px", border: 0, borderRadius: 8, backgroundColor: "var(--accent)", color: "var(--accent-ink)", fontSize: 16, fontWeight: 700, cursor: "pointer" },
   buttonDisabled: { padding: "12px 16px", border: 0, borderRadius: 8, backgroundColor: "var(--muted-bg)", color: "var(--muted)", fontSize: 16, fontWeight: 700, cursor: "not-allowed" },
 };

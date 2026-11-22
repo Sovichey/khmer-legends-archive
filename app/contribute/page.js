@@ -2,6 +2,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import AuthHeader from "../../components/AuthHeader";
 import EntryForm from "../../components/EntryForm";
+import Icon from "../../components/Icon";
 import T from "../../components/T";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 
@@ -18,32 +19,47 @@ export default async function ContributePage() {
   }
 
   return (
-    <main className="page-shell archive-page" style={styles.wrap}>
+    <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
-      <h1 style={styles.title}><T k="contribute.title" /></h1>
-      <p style={styles.description}><T k="contribute.description" /></p>
+      <div style={styles.column}>
+        <Link href="/" className="text-link" style={styles.backLink}>
+          <Icon name="arrow-left" size={16} /> <T k="entry.backToArchive" />
+        </Link>
+        <h1 style={styles.title}><T k="contribute.title" /></h1>
+        <p style={styles.description}><T k="contribute.description" /></p>
 
-      {user ? (
-        <EntryForm mode="create" />
-      ) : (
-        <div className="archive-notice" style={styles.card}>
-          <p style={styles.loginText}>
-            <T k="contribute.loginFirst" />
-          </p>
-          <Link href="/login" className="btn" style={styles.loginButton}>
-            <T k="contribute.logInButton" />
-          </Link>
-        </div>
-      )}
+        {user ? (
+          <EntryForm mode="create" />
+        ) : (
+          <div className="archive-notice" style={styles.card}>
+            <p style={styles.loginText}>
+              <T k="contribute.loginFirst" />
+            </p>
+            <Link href="/login" className="btn" style={styles.loginButton}>
+              <T k="contribute.logInButton" />
+            </Link>
+          </div>
+        )}
+      </div>
     </main>
   );
 }
 
 const styles = {
-  wrap: { maxWidth: 760, margin: "0 auto", padding: "36px 24px 72px" },
-  kicker: { margin: 0 },
-  title: { fontSize: "clamp(32px, 8vw, 48px)", margin: "16px 0 12px", lineHeight: 1.1, color: "var(--text)", fontWeight: 600 },
+  wrap: { maxWidth: 760, margin: "0 auto", padding: "36px clamp(32px, 5.5vw, 84px) 72px" },
+  /* Narrow the page content (back link, title, and the form) into a centered
+     column so the fill-in boxes don't stretch across the whole page. */
+  column: { maxWidth: 760, margin: "0 auto" },
+  backLink: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 24,
+    color: "var(--muted)",
+    fontSize: 14,
+    textDecoration: "none",
+  },
+  title: { fontSize: "clamp(48px, calc(6svh + 14px), 72px)", margin: "20px 0 12px", lineHeight: 0.98, color: "var(--text)", fontWeight: 500, letterSpacing: -5 },
   description: { fontSize: 18, color: "var(--muted)", lineHeight: 1.6, margin: 0 },
   card: {
     marginTop: 32,

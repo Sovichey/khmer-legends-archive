@@ -41,6 +41,12 @@ const iconPaths = {
       <path d="M19 12H5" />
     </>
   ),
+  "arrow-up": (
+    <>
+      <path d="M12 5v14" />
+      <path d="m19 12-7-7-7 7" />
+    </>
+  ),
   x: (
     <>
       <path d="m18 6-12 12" />

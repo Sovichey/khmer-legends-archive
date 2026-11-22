@@ -18,7 +18,8 @@ const collection = {
   curator: "Sovichey RIM",
 
   // Where does your knowledge come from? A person, a place, a community.
-  source: "Oral knowledge and family food traditions shared by my grandparents.",
+  source:
+    "Based on family oral history and hands-on experience making traditional Khmer rice cakes with parents, grandparents, and elders.",
 
   province: "Phnom Penh, Cambodia",
 };

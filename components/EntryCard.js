@@ -25,6 +25,9 @@ function highlightText(text, query) {
   );
 }
 
+// Every card gets the same size — 600px tall, 320px cover image — so the
+// grid reads as one uniform set and no card's Contributor/From row gets cut.
+// Cards fill their grid column for width.
 export default function EntryCard({
   title,
   title_khmer,
@@ -80,26 +83,38 @@ export default function EntryCard({
 }
 const styles = {
   card: {
-    background: "var(--surface)",
+    background: "var(--bg)",
     border: "1px solid var(--border)",
     borderRadius: 18,
     padding: 0,
     overflow: "hidden",
     display: "flex",
     flexDirection: "column",
+    height: "600px",
   },
   imageFrame: {
     position: "relative",
     backgroundColor: "var(--muted-bg)",
     overflow: "hidden",
+    height: 320,
+    /* Never let flexbox shrink the cover — every card's image stays exactly
+       320px tall on desktop and mobile. */
+    flexShrink: 0,
   },
   image: {
     width: "100%",
-    aspectRatio: "1.65 / 1",
+    height: 320,
     objectFit: "cover",
     backgroundColor: "var(--muted-bg)",
     display: "block",
-    transition: "transform 0.35s ease, filter 0.35s ease",
+    // Same 0.25s rhythm as the card lift so the zoom never lags behind it.
+    transition: "transform 0.25s ease, filter 0.25s ease",
+    // Pin the zoom to the frame's bottom line in the RESTING style too, not
+    // just on :hover. transform-origin is not a transitioned property, so on
+    // unhover it snaps back to the default (centre) before the shrink finishes
+    // and the photo's bottom edge lifts off the frame — showing the line again.
+    // With the same origin in both states, the bottom edge never moves.
+    transformOrigin: "center bottom",
   },
   imageOverlay: {
     position: "absolute",
@@ -135,6 +150,9 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     gap: 11,
+    // Grow to fill the card's fixed height so the marginTop:auto meta row
+    // is pinned to the very bottom of the card, not just of its content.
+    flexGrow: 1,
   },
   heading: {
     display: "grid",
@@ -175,7 +193,7 @@ const styles = {
     display: "grid",
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gap: 14,
-    marginTop: 2,
+    marginTop: "auto",
     paddingTop: 14,
     borderTop: "1px solid var(--border)",
   },

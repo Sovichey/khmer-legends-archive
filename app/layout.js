@@ -2,17 +2,17 @@ import "./globals.css";
 import { Kantumruy_Pro } from "next/font/google";
 import collection from "../collection.config.js";
 import { LanguageProvider } from "../components/LanguageProvider";
+import ScrollToTop from "../components/ScrollToTop";
 
 export const metadata = {
   title: `${collection.name} — Khmer Living Archive`,
   description: collection.description,
 };
 
-// Kantumruy Pro is loaded for the Khmer script only and exposed as the
-// --font-khmer CSS variable. It is applied to Khmer text via globals.css, so
-// English text keeps the existing system font. Self-hosted at build time.
+// Kantumruy Pro is the single archive font — it covers both Khmer and Latin,
+// so English and Khmer both render in it. Self-hosted at build time.
 const kantumruy = Kantumruy_Pro({
-  subsets: ["khmer"],
+  subsets: ["khmer", "latin"],
   variable: "--font-khmer",
 });
 
@@ -24,11 +24,15 @@ export default function RootLayout({ children }) {
         style={{
           margin: 0,
           color: "var(--text)",
-          fontFamily: "-apple-system, 'Segoe UI', Roboto, sans-serif",
+          // One font for the whole system: Kantumruy Pro (covers Latin + Khmer).
+          fontFamily: "var(--font-khmer)",
           minHeight: "100vh",
         }}
       >
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <ScrollToTop />
+        </LanguageProvider>
       </body>
     </html>
   );

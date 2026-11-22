@@ -2,10 +2,21 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import AuthHeader from "../../components/AuthHeader";
 import EntryCard from "../../components/EntryCard";
+import Icon from "../../components/Icon";
 import StatusLabel from "../../components/StatusLabel";
 import T from "../../components/T";
 import { OWNER_COLUMN } from "../../lib/schema";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
+
+// Rendered at render time (not module load) so `styles` is already
+// initialised — a top-level JSX const would read styles.backLink too early.
+function BackButton() {
+  return (
+    <Link href="/" className="text-link" style={styles.backLink}>
+      <Icon name="arrow-left" size={16} /> <T k="entry.backToArchive" />
+    </Link>
+  );
+}
 
 // The entries table stores machine statuses ("pending", "published", "returned");
 // this page shows them as plain words so contributors can read their own review
@@ -27,9 +38,9 @@ export default async function MyEntriesPage() {
 
   if (!user) {
     return (
-      <main className="page-shell archive-page" style={styles.wrap}>
+      <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
         <AuthHeader />
-        <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+        <BackButton />
         <h1 style={styles.title}><T k="myEntries.title" /></h1>
         <div className="archive-notice" style={styles.card}>
           <p style={styles.cardText}><T k="myEntries.logIn" /></p>
@@ -53,9 +64,9 @@ export default async function MyEntriesPage() {
   }
 
   return (
-    <main className="page-shell archive-page" style={styles.wrap}>
+    <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+      <BackButton />
       <h1 style={styles.title}><T k="myEntries.title" /></h1>
       <p style={styles.description}><T k="myEntries.description" /></p>
 
@@ -91,9 +102,17 @@ export default async function MyEntriesPage() {
 }
 
 const styles = {
-  wrap: { maxWidth: 820, margin: "0 auto", padding: "36px 24px 72px" },
-  kicker: { margin: 0 },
-  title: { fontSize: "clamp(32px, 8vw, 48px)", margin: "16px 0 12px", lineHeight: 1.1, color: "var(--text)", fontWeight: 600 },
+  wrap: { maxWidth: 820, margin: "0 auto", padding: "36px clamp(32px, 5.5vw, 84px) 72px" },
+  backLink: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 24,
+    color: "var(--muted)",
+    fontSize: 14,
+    textDecoration: "none",
+  },
+  title: { fontSize: "clamp(48px, calc(6svh + 14px), 72px)", margin: "20px 0 12px", lineHeight: 0.98, color: "var(--text)", fontWeight: 500, letterSpacing: -5 },
   description: { fontSize: 18, color: "var(--muted)", lineHeight: 1.6, margin: 0 },
   card: {
     marginTop: 32,
@@ -116,9 +135,9 @@ const styles = {
   emptyState: { margin: "28px 0 0", color: "var(--muted)", lineHeight: 1.6 },
   link: { color: "var(--accent)" },
   entries: { display: "grid", gap: 22, marginTop: 28 },
-  entryItem: { display: "grid", gap: 8 },
-  entryLink: { textDecoration: "none", color: "inherit", display: "block" },
+  entryItem: { display: "grid", gridTemplateRows: "1fr auto", gap: 8 },
+  entryLink: { display: "flex", textDecoration: "none", color: "inherit" },
   statusRow: { margin: 0, color: "var(--text)", fontSize: 14 },
   statusLabel: { color: "var(--muted)", fontSize: 11, fontWeight: 900, textTransform: "uppercase" },
-  statusValue: { color: "var(--accent)", fontWeight: 700 },
+  statusValue: { display: "inline-flex", fontWeight: 700 },
 };

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import AuthHeader from "../../components/AuthHeader";
+import Icon from "../../components/Icon";
 import ReviewQueue from "../../components/ReviewQueue";
 import T from "../../components/T";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
@@ -6,6 +8,16 @@ import { createSupabaseServerClient } from "../../lib/supabase/server";
 export const metadata = {
   title: "Review queue — khmer-ricecakes-archive",
 };
+
+// Rendered at render time (not module load) so `styles` is already
+// initialised — a top-level JSX const would read styles.backLink too early.
+function BackButton() {
+  return (
+    <Link href="/" className="text-link" style={styles.backLink}>
+      <Icon name="arrow-left" size={16} /> <T k="entry.backToArchive" />
+    </Link>
+  );
+}
 
 export default async function ReviewPage() {
   const supabase = await createSupabaseServerClient();
@@ -17,11 +29,14 @@ export default async function ReviewPage() {
 
   if (isReviewer !== true) {
     return (
-      <main className="page-shell archive-page" style={styles.wrap}>
+      <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
         <AuthHeader />
-        <p className="archive-notice" style={styles.permission}>
-          <T k="review.permission" />
-        </p>
+        <div style={styles.column}>
+          <BackButton />
+          <p className="archive-notice" style={styles.permission}>
+            <T k="review.permission" />
+          </p>
+        </div>
       </main>
     );
   }
@@ -39,19 +54,31 @@ export default async function ReviewPage() {
   }
 
   return (
-    <main className="page-shell archive-page" style={styles.wrap}>
+    <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
       <AuthHeader />
-      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
-      <h1 style={styles.title}><T k="review.title" /></h1>
-      <p style={styles.description}><T k="review.description" /></p>
-      <ReviewQueue entries={entries ?? []} />
+      <div style={styles.column}>
+        <BackButton />
+        <h1 style={styles.title}><T k="review.title" /></h1>
+        <p style={styles.description}><T k="review.description" /></p>
+        <ReviewQueue entries={entries ?? []} />
+      </div>
     </main>
   );
 }
 
 const styles = {
-  wrap: { maxWidth: 900, margin: "0 auto", padding: "36px 24px 72px" },
-  kicker: { margin: 0 },
+  wrap: { maxWidth: 900, margin: "0 auto", padding: "36px clamp(32px, 5.5vw, 84px) 72px" },
+  /* Keep the header full width; narrow the queue content like /contribute. */
+  column: { maxWidth: 760, margin: "0 auto" },
+  backLink: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 24,
+    color: "var(--muted)",
+    fontSize: 14,
+    textDecoration: "none",
+  },
   permission: {
     marginTop: 40,
     padding: 22,
@@ -61,6 +88,6 @@ const styles = {
     color: "var(--text)",
     lineHeight: 1.6,
   },
-  title: { fontSize: "clamp(34px, 7vw, 52px)", margin: "16px 0 10px", lineHeight: 1.1, color: "var(--text)", fontWeight: 600 },
+  title: { fontSize: "clamp(48px, calc(6svh + 14px), 72px)", margin: "20px 0 12px", lineHeight: 0.98, color: "var(--text)", fontWeight: 500, letterSpacing: -5 },
   description: { fontSize: 17, color: "var(--muted)", lineHeight: 1.6, margin: 0 },
 };

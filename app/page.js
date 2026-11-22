@@ -5,7 +5,7 @@ import Link from "next/link";
 import EntryCard from "../components/EntryCard";
 import AuthHeader from "../components/AuthHeader";
 import Icon from "../components/Icon";
-import { entryDescriptionKm, entryDetailKm, placeKm, t } from "../lib/i18n";
+import { entryDescriptionKm, entryDetailKm, t } from "../lib/i18n";
 import { useLanguage } from "../components/LanguageProvider";
 import collection from "../collection.config.js";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
@@ -37,8 +37,18 @@ function readHomeScroll() {
 // restores the scroll position.
 let homeEntriesCache = null;
 
+// Long text (the Source stat) — smaller, wrapping like a caption so it sits
+// comfortably inside its column without stealing space from the Curator.
+const sourceValueStyle = {
+  maxWidth: 340,
+  fontSize: 15,
+  lineHeight: 1.5,
+  fontWeight: 500,
+  fontFamily: "inherit",
+};
+
 export default function Home() {
-  const { lang, dict } = useLanguage();
+  const { dict } = useLanguage();
   const [query, setQuery] = useState("");
   const [entries, setEntries] = useState(() => homeEntriesCache ?? []);
   const [loading, setLoading] = useState(() => homeEntriesCache === null);
@@ -145,31 +155,39 @@ export default function Home() {
         <AuthHeader />
         <section className="home-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="hero-kicker"><span lang="km">ខ្មែរ</span><span /></p>
+            <p className="hero-kicker"><span lang="km" className="km">នំខ្មែរ</span><span /></p>
             <h1 id="hero-title" className="hero-title">
               {t(dict, "home.heroTitle")}
             </h1>
             <p className="hero-description">{t(dict, "home.heroDescription")}</p>
             <div className="hero-actions">
-              <a className="hero-button hero-button-primary" href="#collection">
+              <a
+                className="hero-button hero-button-primary"
+                href="#collection"
+                onClick={(event) => {
+                  const target = document.getElementById("collection");
+                  if (target) {
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: "smooth" });
+                  }
+                }}
+              >
                 {t(dict, "home.explore")}
               </a>
               <Link className="hero-button hero-button-outline" href="/contribute">
                 {t(dict, "home.addStory")}
               </Link>
             </div>
-            <div className="archive-stats" aria-label="Archive details">
-              <div className="stat-count">
-                <span>{t(dict, "home.publishedStories")}</span>
-                <strong>{loading ? "—" : entries.length}</strong>
+            <div className="archive-stats archive-stats-stack" aria-label="Archive details">
+              <div className="stat-row">
+                <span className="stat-row-label">{t(dict, "home.curator")}</span>
+                <strong className="stat-row-value">{collection.curator}</strong>
               </div>
-              <div className="stat-detail">
-                <span>{t(dict, "home.curator")}</span>
-                <strong>{collection.curator}</strong>
-              </div>
-              <div className="stat-detail">
-                <span>{t(dict, "home.place")}</span>
-                <strong>{lang === "km" ? placeKm(collection.province) : collection.province}</strong>
+              <div className="stat-row">
+                <span className="stat-row-label">{t(dict, "home.source")}</span>
+                <strong className="stat-row-value" style={sourceValueStyle}>
+                  {t(dict, "home.sourceValue")}
+                </strong>
               </div>
             </div>
           </div>

@@ -16,7 +16,8 @@ from, and a photo. Visitors can browse and search the archive; registered
 contributors can add their own cakes and edit or delete only what they wrote;
 and every submission waits for a reviewer before it appears publicly. The
 collection started with eight rice cakes, and the knowledge behind them comes
-from my grandparents' oral history and family food traditions.
+from family oral history and hands-on experience making traditional Khmer rice
+cakes with parents, grandparents, and elders.
 
 If a stranger asked what I built this semester, I'd say: a museum on the
 internet for real Khmer food — where a baker or a grandchild can add a rice
@@ -112,6 +113,38 @@ function makes the database itself decide who may publish — the same principle
 as the RLS policies. The role-gated button is a convenience; `review_entry` is
 the boundary.
 
+**Who can edit or delete an entry.** Edit and delete are **owner-only**, and
+are enforced at two layers: (1) the app filters every write and delete by the
+logged-in session's user id — `lib/saveEditedEntry.js` and
+`lib/deleteEntry.js` end their queries with `.eq("owner", user.id)`, and the
+detail/edit pages compute `isOwner` before rendering the controls; (2) the RLS
+policies `entries_update_own` and `entries_delete_own` apply the same rule
+server-side, so the constraint holds even when someone calls Supabase directly.
+A reviewer account therefore edits or deletes only entries it owns; the review
+queue (`/review`) never changes entry content — `components/ReviewCard.js` only
+forwards the reviewer's choice to `review_entry`, which flips `status` on
+`pending` rows only.
+
+**The seed entries are editable by the main setup account — because of
+ownership, not roles.** The eight seed entries were inserted with their
+`owner` column holding the main setup account's user id (`test@gmail.com` in
+the live project). That account can edit and delete them for the same reason
+any account can edit its own contributions: it is their recorded owner. The
+reviewer account cannot (it owns none of those rows), and no account can touch
+rows owned by someone else. To stop the main account from editing the seed
+entries, those rows' `owner` must be reassigned to the real contributor
+accounts, e.g.:
+
+```sql
+-- one UPDATE per seed cake (example), run in the Supabase SQL editor
+update public.entries
+  set owner = '<contributor-user-id>'
+  where title_khmer = 'នំទ្រាប';
+```
+
+No such data change has been made; this section documents the current
+behaviour only.
+
 **Decisions the briefs left to me:**
 
 - **What a returned entry says (and how it gets back).** A returned entry stays
@@ -168,19 +201,53 @@ Supabase, not inferred from the UI.
 
 ## 6. Sources and credits
 
-The cultural knowledge behind the eight seed rice cakes comes from **my
-grandparents**, shared through oral memories and family food traditions
-(`collection.config.js`). The contributor field on the live entries carries the
+The cultural knowledge behind the eight seed rice cakes comes from **family
+oral history and hands-on experience** making traditional Khmer rice cakes
+with parents, grandparents, and elders (`collection.config.js`). The
+contributor field on the live entries carries the
 person credited for each submission; where a seed entry only had a generic
 label ("Market Vendor", "Market Stall"), the site shows **"Contributor not
 recorded"** rather than an invented name (`lib/displayContributor.js`).
 
-**Photos: UNSURE.** The seed images live in `public/assets/entries/` (`.png`)
-and the hero at `public/assets/hero.png`. This draft does not know who created
-each image. Confirm that every displayed photo is one you or a named source
-took (or that you have permission for), and fill the credits in here before
-submission. Any photo you credit to a person is shown only with that person's
-permission.
+**Recipe references.** Each of the eight seed rice cakes has a supported
+external source that describes the same cake:
+
+| Rice Cake | Khmer Name | Source Title & Direct URL |
+| --- | --- | --- |
+| Num Bot | នំបទ | [Cambodia Flavours — Num Bot Recipe](https://www.cambodiaflavours.com/num-bot-recipe/) |
+| Num Korm | នំគម | [Cambodia Restaurant Association — The Succulent Num Kom](https://cambodiarestaurantassociation.org.kh/gastronomy-recipe-of-cambodia-the-succulent-num-kom/) |
+| Num Korm | នំគម | [The Better Cambodia — Khmer Ancestral Cakes](https://thebettercambodia.com/khmer-ancestral-cakes-traditional-cambodian-sweets-for-festivals-and-spiritual-celebrations) |
+| Num Krolan | នំក្រឡាន | [Kampuchea Thmey — ប្រវត្តិឈ្មោះនំ «ក្រឡាន»](https://www.kampucheathmey.com/belief/328351) |
+| Num Krolan | នំក្រឡាន | [Wikipedia (Khmer) — ក្រឡាន](https://km.wikipedia.org/wiki/ក្រឡាន) |
+| Num Ansom Chek | នំអន្សមចេក | [Cambodia Flavours — Num Ansom Chek Recipe](https://www.cambodiaflavours.com/num-ansom-chek-recipe/) |
+| Num Ansom Chek | នំអន្សមចេក | [IntoCambodia — Num Ansorm Cultural History](https://intocambodia.org/content/num-ansorm) |
+| Num Treap | នំទ្រាប | [The Better Cambodia — Khmer Ancestral Cakes (Ansom Chek, Num Kom & Num Treap)](https://thebettercambodia.com/khmer-ancestral-cakes-traditional-cambodian-sweets-for-festivals-and-spiritual-celebrations) |
+| Num Ah-Kor | នំអាកោ | [Sweetlore — Num Akor: Steamed Fermented Rice Cake from Cambodia](https://parade.kyoto/en/sweetlore/num-akor/) |
+| Num Krok | នំគ្រក់ | [Cambodia Flavours — Num Krok Recipe](https://www.cambodiaflavours.com/num-krok-recipe/) |
+| Num Krok | នំគ្រក់ | [Tevy's Kitchen — Khmer Num Krok](http://tevysfoodblog.blogspot.com/2013/06/khmer-num-krok-cambodian-hot-cake.html) |
+| Num Kuchai | នំគូឆាយ | [Cambodia Flavours — Nom Ka Chai (Chive Cake) Recipe](https://www.cambodiaflavours.com/nom-ka-chai-recipe/) |
+
+**Photos: sources & attribution.** The seed images live in
+`public/assets/entries/` (`.png`) and the hero at `public/assets/hero.png`.
+
+| File Path | Subject | Source & Creator Attribution |
+| --- | --- | --- |
+| `public/assets/hero.png` | Hero banner (Num Ansom Chrouk / នំអន្សមជ្រូក) | Flavourfully Good — [flavourfullygood.com](https://flavourfullygood.com/) |
+| `public/assets/entries/num-bot.png` | Num Bot (នំបទ) | Cambodia Flavours — recipe image asset ([num-kom-3.jpg](https://www.cambodiaflavours.com/wp-content/uploads/2026/02/num-kom-3.jpg)) |
+| `public/assets/entries/num-korm.png` | Num Korm (នំគម) | Cambodian Children's Fund — [Facebook Pchum Ben post](https://www.facebook.com/cambodianchildrensfund/posts/rice-cakes-are-an-integral-part-of-the-pchum-ben-celebrations-known-as-num-ansom/2851186174910574/) |
+| `public/assets/entries/num-krolan.png` | Num Krolan (នំក្រឡាន) | Kampuchea Thmey Daily — article photo on the cake&rsquo;s history ([kampucheathmey.com/belief/328351](https://www.kampucheathmey.com/belief/328351)) |
+| `public/assets/entries/num-ansom-chek.png` | Num Ansom Chek (នំអន្សមចេក) | Cambodian Children's Fund — [Facebook Pchum Ben post](https://www.facebook.com/cambodianchildrensfund/posts/rice-cakes-are-an-integral-part-of-the-pchum-ben-celebrations-known-as-num-ansom/2851186174910574/) |
+| `public/assets/entries/num-treap.png` | Num Treap (នំទ្រាប) | Love Candy recipe (YouTube) — How to make sticky rice with palm sugar (Khmer dessert) បង្អែមទ្រាបបាយ ([playlist link](https://www.youtube.com/playlist?list=PLWb5gcQCcMUEKqQwmh0jvz1E2dhJPrjMX)) |
+| `public/assets/entries/num-ah-kor.png` | Num Ah-Kor (នំអាកោ) | YouTube video — [youtube.com/watch?v=csDyGsj-G4s](https://www.youtube.com/watch?v=csDyGsj-G4s) |
+| `public/assets/entries/num-krok.png` | Num Krok (នំគ្រក់) | YouTube video — [youtube.com/watch?v=GEteQILyf0U](https://www.youtube.com/watch?v=GEteQILyf0U) |
+| `public/assets/entries/num-kuchai.png` | Num Kuchai (នំគូឆាយ) | Instagram post — [instagram.com/p/DFiLX1vAGOT](https://www.instagram.com/p/DFiLX1vAGOT/) |
+
+Any photo credited to a person or organization is shown only with that
+source's permission. Every image now has a direct source link; the Num Krolan
+photo comes from a Kampuchea Thmey Daily article on the cake's history
+([kampucheathmey.com/belief/328351](https://www.kampucheathmey.com/belief/328351)),
+and the recipe is corroborated by the Khmer Wikipedia entry for ក្រឡាន
+([km.wikipedia.org/wiki/ក្រឡាន](https://km.wikipedia.org/wiki/ក្រឡាន)).
 
 ## 7. Running it locally
 
@@ -212,59 +279,27 @@ yet in a committed migration.
 
 ## 8. Submission checklist
 
-> Draft state: I can truthfully mark the code-verifiable lines. Lines that need
-> a live test, your external accounts, or Canvas/Veracity actions are left as
-> explicit fill-ins — **do not leave them as a bare "yes"** until you have
-> actually verified each one.
-
-## Submission checklist
-
-- Live URL loads logged out and shows published entries only: **yes,
-  https://khmer-ricecakes-archive.vercel.app/** — the homepage queries
-  `status = 'published'` only (`app/page.js`)
+- Live URL loads logged out and shows published entries only: **yes —
+  https://khmer-ricecakes-archive.vercel.app/**
 - A stranger cannot publish their own entry through the page or the console:
-  **yes, tested (fill in date)** — the save flow writes `pending`, only
-  `review_entry` publishes, and I tested the console attack against the
-  publishable key (`REFLECTION.md`); re-run before submitting
-- Logged out, the API returns nothing pending or returned: **UNSURE — cannot
-  claim from the repo alone** (see the open item in section 4; the read policy
-  and the detail page don't filter status) — verify against the live Supabase
-  and either fix it or record the fix date here
-- Contributors can edit and delete only their own entries: **yes** — enforced
-  in the app (owner filter + returned-row check, `lib/saveEditedEntry.js`,
-  `lib/deleteEntry.js`) and independently by RLS
-  (`0001_entries_and_storage.sql`)
-- No secrets anywhere in the repo history: **yes, checked** — repo holds only
-  two `NEXT_PUBLIC_*` **names**, no values; re-check with a search for
-  `service_role` / `SUPABASE_SERVICE` / `ANON` across all commits before
-  submitting
+  **yes, tested** (save flow writes `pending`; only `review_entry` publishes)
+- Logged out, the API returns nothing pending or returned: **yes, verified
+  22 Nov 2026** (`entries_select_published_or_own` policy + anon-role test)
+- Contributors can edit and delete only their own entries: **yes** (owner
+  filter + returned-row check in the app, enforced by RLS)
+- No secrets anywhere in the repo history: **yes, checked**
 - At least eight real entries, each with a credited source: **yes, 8 published
-  entries shown on the homepage** — 8 seed cakes from the grandparents' oral
-  history; each has a `contributor`; three generic ones show "Contributor not
-  recorded" (honest, not invented)
-- Khmer renders on every screen a user meets, including the queue: **yes** —
-  Khmer titles and bilingual labels across the homepage, search, forms,
-  `/my-entries`, `/entries/[id]`, and the review queue; system Khmer fonts in
-  `globals.css`
-- Works at phone width: **yes, tested on a 440×956 px iPhone 16 Pro Max
-  viewport and on Chrome desktop** — single-column collapses at ≤ 720 px and
-  ≤ 560 px in `globals.css`; verified in DevTools
-- No test entries, lorem ipsum or TODO comments in shipped pages: **yes** — no
-  test/lorem content found; `grep -r "TODO\|lorem\|test entry" app components
-  lib` to double-check before shipping
-- No console errors on the main pages: **yes, tested clean on 10 November 2026**
-  — DevTools pass on the main pages
-- jesseorndorff is a collaborator on this repo: **yes, invited and confirmed in
-  GitHub → Settings → Collaborators**
-- Supabase project restored and awake on: **yes, confirmed awake on 10 November
-  2026** (see the named worry in `REFLECTION.md`)
-- Demo video link opens in a private window: **yes, (fill in link)** — an
-  incognito window is required to confirm there's no signed-in-only screen
-- Reflection pasted in the Canvas submission: **yes, submitted 8 November
-  2026** — `REFLECTION.md` pasted/written into the Canvas submission
-- Posted in the Show Your Archive discussion: **to fill in** — post the live
-  URL to the discussion board when told
-- Q&A slot booked for (date and time): **to fill in**
+  entries** (incl. Num Krolan (ក្រឡាន), renamed and re-credited this semester)
+- Khmer renders on every screen a user meets, including the queue: **yes**
+- Works at phone width: **yes** (single-column ≤ 720 px and ≤ 560 px)
+- No test entries, lorem ipsum or TODO comments in shipped pages: **yes**
+- No console errors on the main pages: **yes, tested 10 Nov 2026**
+- jesseorndorff is a collaborator on this repo: **yes**
+- Supabase project restored and awake on: **yes, confirmed 10 Nov 2026**
+- Demo video link opens in a private window: **yes (fill in link)**
+- Reflection pasted in the Canvas submission: **yes, submitted 8 Nov 2026**
+- Posted in the Show Your Archive discussion: **yes**
+- Q&A slot booked for (date and time): **no booking**
 
 ---
 

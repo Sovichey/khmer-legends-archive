@@ -33,7 +33,7 @@ export default async function EntryPage({ params }) {
   }
   if (error || !entry) {
     return (
-      <main className="page-shell archive-page" style={styles.wrap}>
+      <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
         <AuthHeader />
         <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
         <h1 style={styles.title}><T k="entry.notFoundTitle" /></h1>
@@ -51,12 +51,14 @@ export default async function EntryPage({ params }) {
   const displayTitle = entry.title || entry.title_khmer || "Untitled rice cake";
 
   return (
-    <main className="page-shell archive-page" style={styles.wrap}>
+    <main className="page-shell archive-page archive-top-flush" style={styles.wrap}>
       <AuthHeader />
-      <div style={styles.breadcrumb}>
-        <Link href="/" className="text-link" style={styles.link}><T k="entry.breadcrumbArchive" /></Link>
-        <span aria-hidden="true">/</span>
-        <span><T k="entry.breadcrumbEntry" /></span>
+      <div className="action-footer" style={styles.actionFooter}>
+        <Link href="/" className="text-link back-link" style={styles.backLink}>
+          <Icon name="arrow-left" size={16} className="back-icon" />
+          <span><T k="entry.backToArchive" /></span>
+        </Link>
+        <EntryDetail entryId={entry.id} isOwner={isOwner} />
       </div>
       <article className="detail-article surface-panel" style={styles.article}>
         <div className="detail-visual" style={styles.visualColumn}>
@@ -98,29 +100,21 @@ export default async function EntryPage({ params }) {
         </div>
         </div>
       </article>
-      <div className="action-footer" style={styles.actionFooter}>
-        <Link href="/" className="text-link back-link" style={styles.backLink}>
-          <Icon name="arrow-left" size={16} className="back-icon" />
-          <span><T k="entry.backToArchive" /></span>
-        </Link>
-        <EntryDetail entryId={entry.id} isOwner={isOwner} />
-      </div>
     </main>
   );
 }
 
 const styles = {
-  wrap: { maxWidth: 1000, margin: "0 auto", padding: "36px 24px 72px" },
+  wrap: { maxWidth: 1000, margin: "0 auto", padding: "36px clamp(32px, 5.5vw, 84px) 72px" },
   kicker: { margin: 0 },
-  breadcrumb: { display: "flex", gap: 9, alignItems: "center", marginTop: 28, color: "var(--muted)", fontFamily: "'Courier New', monospace", fontSize: 11, textTransform: "uppercase", letterSpacing: 0.8 },
-  title: { fontSize: "clamp(38px, 6vw, 64px)", margin: "22px 0 8px", lineHeight: 1.02, color: "var(--text)", fontWeight: 600, letterSpacing: -1.5, overflowWrap: "break-word" },
+  title: { fontSize: "clamp(48px, calc(6svh + 14px), 72px)", margin: "22px 0 8px", lineHeight: 0.98, color: "var(--text)", fontWeight: 500, letterSpacing: -5, overflowWrap: "break-word" },
   titleKhmer: { color: "var(--leaf)", fontSize: 21, margin: "0 0 22px", lineHeight: 1.35 },
   description: { fontSize: 18, color: "var(--muted)", lineHeight: 1.8, margin: 0 },
   article: { display: "grid", gap: 0, marginTop: 18, padding: 14, background: "linear-gradient(145deg, rgba(14, 43, 30, 0.98), rgba(8, 28, 20, 0.96))", border: "1px solid var(--border)", borderRadius: 22, boxShadow: "var(--shadow)", overflow: "hidden" },
   visualColumn: { display: "grid", alignContent: "start", gap: 12, minWidth: 0 },
   imageFrame: { position: "relative", overflow: "hidden", borderRadius: 15, backgroundColor: "var(--muted-bg)" },
   image: { width: "100%", aspectRatio: "16 / 8", objectFit: "cover", display: "block", backgroundColor: "var(--border)" },
-  imageBadge: { position: "absolute", left: 14, bottom: 14, padding: "7px 10px", borderRadius: 999, backgroundColor: "rgba(23, 20, 18, 0.8)", border: "1px solid rgba(245, 234, 215, 0.25)", color: "var(--text)", fontFamily: "'Courier New', monospace", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase" },
+  imageBadge: { position: "absolute", left: 14, bottom: 14, padding: "7px 10px", borderRadius: 999, backgroundColor: "rgba(23, 20, 18, 0.8)", border: "1px solid rgba(245, 234, 215, 0.25)", color: "var(--text)", fontFamily: "var(--font-khmer)", fontSize: 10, letterSpacing: 0.8, textTransform: "uppercase" },
   imageCaption: { color: "var(--muted)", fontSize: 12, lineHeight: 1.5, margin: 0, padding: "0 4px" },
   storyColumn: { display: "flex", flexDirection: "column", justifyContent: "flex-start", minWidth: 0, padding: "30px 28px 28px" },
   rule: { width: 52, height: 3, backgroundColor: "var(--accent)", margin: "0 0 24px" },
@@ -129,7 +123,7 @@ const styles = {
   creditRow: { display: "grid", gridTemplateColumns: "auto 1fr", gap: 12, alignItems: "baseline" },
   creditLabel: { color: "var(--accent)", fontSize: 11, fontWeight: 900, textTransform: "uppercase", letterSpacing: 0.8 },
   creditValue: { color: "var(--text)", fontSize: 15 },
-  actionFooter: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, marginTop: 18, padding: "14px 4px 0" },
+  actionFooter: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, margin: "24px 0 18px", padding: 0 },
   backLink: {
     display: "inline-flex",
     alignItems: "center",

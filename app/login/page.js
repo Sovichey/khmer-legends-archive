@@ -1,11 +1,14 @@
 import Link from "next/link";
 import AuthForm from "../../components/AuthForm";
+import Icon from "../../components/Icon";
 import T from "../../components/T";
 
 export default function LoginPage() {
   return (
-    <main className="page-shell archive-page archive-page-narrow" style={styles.wrap}>
-      <p className="eyebrow" style={styles.kicker}><T k="eyebrow" /></p>
+    <main className="page-shell" style={styles.wrap}>
+      <Link href="/" className="text-link" style={styles.backLink}>
+        <Icon name="arrow-left" size={16} /> <T k="entry.backToArchive" />
+      </Link>
       <h1 style={styles.title}><T k="login.title" /></h1>
       <p style={styles.description}><T k="login.description" /></p>
       <AuthForm mode="login" />
@@ -20,7 +23,16 @@ export default function LoginPage() {
 }
 
 const styles = {
-  wrap: { maxWidth: 480, margin: "0 auto", padding: "72px 24px" },
+  wrap: { maxWidth: 600, margin: "0 auto", padding: "72px 24px" },
+  backLink: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: 26,
+    color: "var(--muted)",
+    fontSize: 14,
+    textDecoration: "none",
+  },
   kicker: { margin: 0 },
   title: { fontSize: "clamp(32px, 8vw, 48px)", margin: "16px 0 12px", color: "var(--text)", fontWeight: 600 },
   description: { color: "var(--muted)", lineHeight: 1.6 },

@@ -30,14 +30,25 @@ body {
   text-rendering: optimizeLegibility;
   background: var(--bg);
   line-height: 1.5;
+  /* Keeps the full-bleed header divider (100vw) from adding a horizontal
+     scrollbar on pages where the header sits inside a padded column. */
+  overflow-x: clip;
 }
 
-/* Editorial serif for headings — an archive of written culture. */
+/* One system font: Kantumruy Pro covers both Khmer and Latin. */
 h1,
 h2,
 h3 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-khmer);
   font-weight: 600;
+}
+
+/* Form controls — same single font. */
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-khmer);
 }
 
 ::selection {
@@ -82,17 +93,28 @@ h3 {
 }
 
 .card {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  /* One shared hover rhythm for the lift, shadow, and border so entering or
+     leaving a card never looks glitchy (all change on the same 0.25s ease). */
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  will-change: transform, box-shadow;
 }
 .card:hover {
   border-color: var(--accent);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.26);
   transform: translateY(-3px);
 }
 
 .card:hover img {
-  transform: scale(1.035);
-  filter: saturate(1.08);
+  transform: scale(1.045);
+  /* Brightness only — no saturate(), which forced a per-frame re-render of
+     the image and caused flicker. Cheap and smooth. */
+  filter: brightness(1.06);
+  /* Anchor the zoom to the frame's bottom line (the same line the ARCHIVE
+     ENTRY tag row sits on). Scaling about the centre lifts the photo's
+     bottom edge off the overflow:hidden frame and shows a 1px seam there;
+     anchored to the bottom the photo grows up and out and its bottom edge
+     never leaves the frame, so no line appears. */
+  transform-origin: center bottom;
 }
 
 input::placeholder,
@@ -140,20 +162,11 @@ select:focus {
   border-radius: 999px;
   background: rgba(58, 46, 34, 0.6);
   color: var(--accent);
-  font-family: "'Courier New'", monospace;
+  font-family: var(--font-khmer);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--leaf);
-  box-shadow: 0 0 12px var(--leaf);
 }
 
 .surface-panel {
@@ -165,15 +178,20 @@ select:focus {
 
 .archive-page {
   width: 100%;
-  max-width: 1120px !important;
+  /* Same outer bound as the hero and collection sections (min(100%,1440px)). */
+  max-width: min(100%, 1440px) !important;
   min-height: 100vh;
   min-height: 100svh;
   margin: 0 auto !important;
-  padding: 22px clamp(20px, 5vw, 72px) 72px !important;
+  /* Side padding matches the hero (.home-top) and collection everywhere. */
+  padding: 22px clamp(32px, 5.5vw, 84px) 72px !important;
 }
 
-.archive-page-narrow {
-  max-width: 600px !important;
+/* My entries / Review queue / Add entry start the header at the very top,
+   like the home page — no top padding. Wins over the rule above because it
+   is more specific. */
+.archive-page.archive-top-flush {
+  padding-top: 0 !important;
 }
 
 .archive-page .eyebrow {
@@ -183,11 +201,12 @@ select:focus {
 .archive-page > h1 {
   margin: 20px 0 12px !important;
   color: var(--text) !important;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(40px, 6vw, 64px) !important;
+  font-family: var(--font-khmer);
+  /* Matches the hero title's typography. */
+  font-size: clamp(48px, calc(6svh + 14px), 72px) !important;
   font-weight: 500 !important;
-  letter-spacing: -1.8px;
-  line-height: 1.02 !important;
+  letter-spacing: -5px !important;
+  line-height: 0.98 !important;
 }
 
 .archive-page > h1 + p:not(.archive-notice) {
@@ -276,7 +295,11 @@ select:focus {
 
 .archive-page .detail-story h1 {
   margin-top: 18px !important;
-  font-size: clamp(40px, 6vw, 64px) !important;
+  /* Matches the hero title's typography. */
+  font-size: clamp(48px, calc(6svh + 14px), 72px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -5px !important;
+  line-height: 0.98 !important;
 }
 
 .archive-page .detail-story .eyebrow {
@@ -317,8 +340,8 @@ select:focus {
 }
 
 .archive-page .review-return {
-  border-color: var(--border) !important;
-  color: var(--text) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
 }
 
 .archive-page .detail-visual .detail-image {
@@ -349,6 +372,25 @@ mark {
 .archive-header {
   position: relative;
   z-index: 1;
+  /* Every page gets the same header height as the home page. The shared
+     rule applies on every page, and now that all pages share the same
+     container width, the nav no longer wraps differently between pages. */
+  min-height: 82px;
+}
+
+/* Full-bleed hairline under the header. It spans the entire device width
+   (100vw), ignoring the page column padding. top:100% sits it just below
+   the header's own bottom padding. */
+.archive-header::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 1px;
+  background-color: var(--border);
+  pointer-events: none;
 }
 
 .account-nav {
@@ -372,17 +414,6 @@ mark {
   background-color: rgba(155, 214, 167, 0.07);
 }
 
-.header-login {
-  padding: 0 17px;
-  border-color: var(--border);
-  color: var(--text) !important;
-}
-
-.header-login:hover {
-  border-color: var(--accent);
-  background-color: rgba(232, 181, 72, 0.08);
-}
-
 .header-action,
 .header-action-secondary {
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
@@ -402,7 +433,7 @@ mark {
 }
 
 .archive-header .user-pill {
-  min-height: 40px;
+  min-height: 44px;
   max-width: 230px;
 }
 
@@ -440,7 +471,7 @@ mark {
   gap: 12px;
   margin: 0 0 22px;
   color: var(--accent);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-khmer);
   font-size: 19px;
   font-weight: 700;
 }
@@ -536,7 +567,7 @@ mark {
 
 .stat-count strong {
   color: var(--accent);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-khmer);
   font-size: 24px;
   font-weight: 500;
   line-height: 1.15;
@@ -551,10 +582,59 @@ mark {
 .stat-detail strong {
   max-width: 145px;
   color: var(--text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-khmer);
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
+}
+
+/* Hero stats: Curator and Source sit in one row as two columns — no card box,
+   just a hairline between the columns. */
+.archive-stats.archive-stats-stack {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 32px;
+  margin-top: 30px;
+  width: 100%;
+}
+
+.archive-stats-stack > div {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.archive-stats-stack .stat-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 6px;
+  padding: 0;
+}
+
+.archive-stats-stack .stat-row + .stat-row {
+  border-top: 0;
+  border-left: 1px solid var(--border);
+  padding-left: 24px;
+}
+
+.archive-stats-stack .stat-row-label {
+  color: var(--accent);
+  font-family: var(--font-khmer);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.archive-stats-stack .stat-row-value {
+  color: var(--text);
+  font-family: var(--font-khmer);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .hero-image {
@@ -592,25 +672,76 @@ mark {
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+  /* Length of the leader line between the label and the dot. */
+  --leader: 28px;
 }
 
-.image-callout::before {
+/* Leader line and target dot that point at the exact spot on the image. */
+.image-callout::before,
+.image-callout::after {
+  position: absolute;
   content: "";
-  width: 9px;
-  height: 9px;
-  flex: 0 0 9px;
-  border: 1px solid rgba(244, 239, 223, 0.8);
+  pointer-events: none;
+}
+
+/* The dot that sits on the feature — the string or the leaf. */
+.image-callout::before {
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(244, 239, 223, 0.95);
   border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(8, 28, 20, 0.45);
 }
 
+/* The thin line running from the label to the dot. */
+.image-callout::after {
+  background: rgba(244, 239, 223, 0.55);
+}
+
+/* String tie: label at the top centre, line drops straight down onto the tie. */
 .callout-tie {
-  top: 27%;
-  left: 54%;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
+.callout-tie::after {
+  top: 100%;
+  left: calc(50% - 12px);
+  transform: translateX(-50%);
+  width: 1px;
+  height: var(--leader);
+}
+
+.callout-tie::before {
+  top: calc(100% + var(--leader) + 5px);
+  left: calc(50% - 12px);
+  transform: translate(-50%, -50%);
+}
+
+/* Banana leaf wrap: the label's LEFT edge is pinned to the frame, so the
+   leader line and dot stay on the same leaf even when the label changes
+   width in Khmer (anchoring by the right edge would let the line drift).
+   Positioned at the right head of the middle rice cake — low and right,
+   well clear of the string-tie marker. */
 .callout-wrap {
-  top: 34%;
-  right: 4%;
+  top: 46%;
+  left: 66%;
+}
+
+.callout-wrap::after {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--leader);
+  height: 1px;
+}
+
+.callout-wrap::before {
+  right: calc(100% + var(--leader) + 5px);
+  top: 50%;
+  transform: translate(50%, -50%);
 }
 
 .hero-image figcaption {
@@ -625,15 +756,16 @@ mark {
 }
 
 .collection-inner {
-  width: min(100%, 1080px);
+  width: min(100%, 1440px);
   margin: 0 auto;
-  padding: 56px 32px 68px;
+  /* Horizontal padding mirrors the hero section (.home-top) above. */
+  padding: 56px clamp(32px, 5.5vw, 84px) 68px;
 }
 
 .collection-intro h2 {
   margin: 0;
   color: var(--text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-khmer);
   font-size: clamp(32px, 4vw, 44px);
   font-weight: 500;
   letter-spacing: -1.5px;
@@ -652,7 +784,7 @@ mark {
   gap: 12px;
   padding: 5px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 999px;
   background: var(--bg);
 }
 
@@ -716,9 +848,9 @@ mark {
 }
 
 .home-footer {
-  width: min(100%, 1080px);
+  width: min(100%, 1440px);
   margin: 0 auto;
-  padding: 24px 32px;
+  padding: 24px clamp(32px, 5.5vw, 84px);
   color: var(--muted);
   font-size: 12px;
 }
@@ -774,7 +906,7 @@ mark {
 
 @media (max-width: 760px) {
   .archive-page {
-    padding: 18px 24px 56px !important;
+    padding: 18px 30px 56px !important;
   }
 
   .archive-page .review-top {
@@ -810,11 +942,20 @@ mark {
     padding: 0 30px;
   }
 
+  /* Match the hero's 30px side padding at this breakpoint. */
+  .collection-inner {
+    padding: 56px 30px 68px;
+  }
+
+  .home-footer {
+    padding: 24px 30px;
+  }
+
   .archive-header {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr);
     gap: 14px !important;
-    padding: 14px 0 20px !important;
+    padding: 16px 0 16px !important;
   }
 
   .account-nav {
@@ -841,6 +982,11 @@ mark {
     font-size: clamp(56px, 11vw, 78px);
   }
 
+  .archive-page > h1,
+  .archive-page .detail-story h1 {
+    font-size: clamp(56px, 11vw, 78px) !important;
+  }
+
   .hero-image {
     margin: 0;
   }
@@ -851,25 +997,25 @@ mark {
   }
 
   .image-callout {
+    --leader: 20px;
     gap: 5px;
     padding: 6px 8px;
     font-size: 10px;
   }
 
   .image-callout::before {
-    width: 7px;
-    height: 7px;
-    flex-basis: 7px;
+    width: 8px;
+    height: 8px;
   }
 
   .callout-tie {
-    top: 24%;
-    left: 43%;
+    top: 10%;
+    left: 50%;
   }
 
   .callout-wrap {
-    top: 38%;
-    right: 3%;
+    top: 44%;
+    left: 62%;
   }
 
   .archive-stats {
@@ -882,9 +1028,13 @@ mark {
     padding: 0 24px;
   }
 
+  .archive-page {
+    padding: 18px 24px 56px !important;
+  }
+
   .archive-header {
     gap: 12px !important;
-    padding: 12px 0 18px !important;
+    padding: 16px 0 16px !important;
   }
 
   .archive-header > a {
@@ -911,11 +1061,6 @@ mark {
     font-size: 12px !important;
   }
 
-  .header-login {
-    padding: 0 15px;
-    border-color: var(--accent);
-  }
-
   .archive-header .header-action,
   .archive-header .header-action-secondary {
     min-height: 44px;
@@ -925,7 +1070,7 @@ mark {
 
   .archive-header .user-pill {
     max-width: 100%;
-    min-height: 38px;
+    min-height: 44px;
     padding-right: 9px;
   }
 
@@ -940,6 +1085,12 @@ mark {
   .hero-title {
     font-size: clamp(50px, 13vw, 68px);
     letter-spacing: -3px;
+  }
+
+  .archive-page > h1,
+  .archive-page .detail-story h1 {
+    font-size: clamp(50px, 13vw, 68px) !important;
+    letter-spacing: -3px !important;
   }
 
   .hero-actions {
@@ -958,6 +1109,18 @@ mark {
 
   .archive-stats > div {
     padding-right: 12px;
+  }
+
+  .archive-stats.archive-stats-stack > div {
+    padding-right: 0;
+  }
+
+  .archive-stats.archive-stats-stack {
+    column-gap: 20px;
+  }
+
+  .archive-stats-stack .stat-row + .stat-row {
+    padding-left: 16px;
   }
 
   .stat-detail strong {
@@ -982,13 +1145,24 @@ mark {
   }
 }
 
+/* Entry cards fill their grid cell so all cards in a row are the same
+   height, and the meta row pins to the bottom of each card. */
+.entry-link {
+  display: flex;
+  min-width: 0;
+}
+
+.entry-link .card,
+.my-entry-list .card {
+  width: 100%;
+  height: 100%;
+}
+
 /* ------------------------------------------------------------
    Khmer language support
-   Kantumruy Pro (loaded in app/layout.js via next/font/google) is the ONLY
-   font used for Khmer script. No Khmer OS / Noto Sans Khmer fallbacks. The
-   generic Latin fallbacks below only ever cover non-Khmer characters (brand
-   slug, emails, numbers, JPG/PNG) — they never render Khmer glyphs.
-   English text keeps the existing system font.
+   Kantumruy Pro (loaded in app/layout.js via next/font/google) is the ONE
+   font for the whole system — Latin and Khmer both. The rules below just
+   guarantee that in Khmer mode the whole page keeps using it.
    ------------------------------------------------------------ */
 
 [lang="km"],
@@ -999,21 +1173,19 @@ mark {
   word-break: normal;
 }
 
-/* Khmer mode: every Khmer glyph on the page renders in Kantumruy Pro.
-   !important overrides inline font-family on <body> and form fields. */
 html[data-lang="km"] body,
 html[data-lang="km"] input,
 html[data-lang="km"] textarea,
 html[data-lang="km"] select,
 html[data-lang="km"] button {
-  font-family: var(--font-khmer), -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  font-family: var(--font-khmer) !important;
 }
 
 html[data-lang="km"] h1,
 html[data-lang="km"] h2,
 html[data-lang="km"] h3,
 html[data-lang="km"] .eyebrow {
-  font-family: var(--font-khmer), -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  font-family: var(--font-khmer) !important;
   letter-spacing: 0;
 }
 
@@ -1032,7 +1204,9 @@ html[data-lang="km"] .eyebrow {
 }
 
 .lang-option {
-  min-height: 30px;
+  /* 36px option + 3px container padding (top+bottom) + 1px border (top+bottom)
+     = 44px total, matching the header's Log in / Sign up buttons. */
+  min-height: 36px;
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
@@ -1052,4 +1226,17 @@ html[data-lang="km"] .eyebrow {
 .lang-option.lang-active {
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+/* ------------------------------------------------------------
+   Scroll-to-top button (components/ScrollToTop.js)
+   ------------------------------------------------------------ */
+
+.scroll-top {
+  transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.scroll-top:hover {
+  background-color: #f0c45b !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4) !important;
 }

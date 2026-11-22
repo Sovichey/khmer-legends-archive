@@ -23,7 +23,6 @@ export default function EntryDetail({ entryId, isOwner }) {
 
   async function handleDelete() {
     if (deleting) return;
-    if (!window.confirm("Delete this entry? This cannot be undone.")) return;
 
     setDeleting(true);
     setStatus("Deleting…");
