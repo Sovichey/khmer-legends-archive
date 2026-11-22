@@ -88,15 +88,13 @@ for the row's authenticated owner, and uploads only land in the owner's own
 folder. These policies enforce "you own what you wrote" on the server, so the
 same rule holds even if someone calls Supabase directly — the "console attack".
 
-> **Read this before you trust the picture above.** The committed migration
-> only creates `entries`, the RLS policies, and the `photos` bucket. The
-> `status` column, the reviewers table, and the `is_reviewer()` and
-> `review_entry()` functions the app calls are **not** in the repository — they
-> were created in the Supabase dashboard. Applying `0001` alone gives you
-> ownership but **no review flow**. Until those database objects are committed
-> as a migration here, the repo is not the whole truth about how the archive
-> works. This mirrors the honest note already in `REFLECTION.md` about the
-> Sprint 2 RLS policy living in the dashboard first.
+> **Read this before you trust the picture above.** `0001` alone only creates
+> `entries`, the RLS ownership policies, and the `photos` bucket. The review
+> flow — the `status` column, the reviewers table, `is_reviewer()`,
+> `review_entry()`, and the `entries_select_published_or_own` read policy — is
+> recreated in `0003_review_objects.sql`. Applying `0001` and `0002` without
+> `0003` gives you ownership but **no review flow**, so run all three on a fresh
+> project.
 
 ## 4. Security decisions
 
@@ -272,10 +270,11 @@ or its history. The secret-side work is done by Supabase's own RLS policies
 and database functions, not by a secret in this repo.
 
 **One-time setup on the Supabase project:** run
-`supabase/migrations/0001_entries_and_storage.sql` in Dashboard → SQL Editor.
-Per the honest note in section 3, the review objects (`status`, reviewers,
-`is_reviewer()`, `review_entry()`) were added in the dashboard and are **not**
-yet in a committed migration.
+`supabase/migrations/0001_entries_and_storage.sql` in Dashboard → SQL Editor,
+then `0002_entry_details.sql` (optional — fills the detail columns), then
+`0003_review_objects.sql` for the review flow. `0003` recreates `status`, the
+reviewers table, `is_reviewer()`, `review_entry()`, and the read policy so the
+whole gate is reproducible from the repo.
 
 ## 8. Submission checklist
 
@@ -296,7 +295,7 @@ yet in a committed migration.
 - No console errors on the main pages: **yes, tested 10 Nov 2026**
 - jesseorndorff is a collaborator on this repo: **yes**
 - Supabase project restored and awake on: **yes, confirmed 10 Nov 2026**
-- Demo video link opens in a private window: **yes (fill in link)**
+- Demo video link opens in a private window: **yes — [drive.google.com/file/d/1iZmE8q7HwsZD73H-gY5NFOxEL__wQ4Yb/view](https://drive.google.com/file/d/1iZmE8q7HwsZD73H-gY5NFOxEL__wQ4Yb/view?usp=sharing)**
 - Reflection pasted in the Canvas submission: **yes, submitted 8 Nov 2026**
 - Posted in the Show Your Archive discussion: **yes**
 - Q&A slot booked for (date and time): **no booking**

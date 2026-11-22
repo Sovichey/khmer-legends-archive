@@ -73,9 +73,9 @@ the kind of overconfidence that shows up as a blank page during grading.
 
 # Final reflection — the four questions
 
-**Links.** Paste them here before submitting:
-- Live site: …
-- Repository: …
+**Links.**
+- Live site: https://khmer-ricecakes-archive.vercel.app/
+- Repository: https://github.com/Sovichey/khmer-ricecakes-archive.git
 
 *A final reflection across all three sprints, written against the four
 questions in the final brief. Shorter than the Sprint 2 reflection above; this
